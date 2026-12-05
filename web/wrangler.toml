@@ -47,6 +47,6 @@ migrations_dir = "migrations"
 # /headliner/pack/ and a ticket Apple's App Store Server API vouches for. Secrets (never in this file): APPSTORE_KEY_P8, APPSTORE_KEY_ID,
 # APPSTORE_ISSUER_ID (`bash tools/paywall-setup.sh apple FILE.p8 KEYID ISSUERID`). `bash tools/paywall-setup.sh pack` turns the block on
 # once the bucket exists (tools/media-pack/upload.sh creates it).
-# [[r2_buckets]]
-# binding = "PACK"
-# bucket_name = "headliner-media"
+[[r2_buckets]]
+binding = "PACK"
+bucket_name = "headliner-media"
