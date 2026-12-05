@@ -1,0 +1,15 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-05 05:22:07.323 I  GroovelineHeadliner[21862:1042e] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-05 05:22:07.444 I  GroovelineHeadliner[21862:1042e] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-05 05:22:07.600 I  GroovelineHeadliner[21862:1042e] [org.grooveline.headliner:game] loaded saturday-job: 173.134762 s, first beat at 0.045351 ms
+2026-12-05 05:22:07.744 I  GroovelineHeadliner[21862:1042e] [org.grooveline.headliner:game] loaded low-tide: 170.342585 s, first beat at 0.022676 ms
+2026-12-05 05:22:16.284 I  GroovelineHeadliner[21892:10537] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-05 05:22:16.408 I  GroovelineHeadliner[21892:10537] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-05 05:22:16.555 I  GroovelineHeadliner[21892:10537] [org.grooveline.headliner:game] loaded saturday-job: 173.134762 s, first beat at 0.045351 ms
+2026-12-05 05:22:16.697 I  GroovelineHeadliner[21892:10537] [org.grooveline.headliner:game] loaded low-tide: 170.342585 s, first beat at 0.022676 ms
+2026-12-05 05:22:28.448 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-05 05:22:28.570 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-05 05:22:28.726 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] loaded saturday-job: 173.134762 s, first beat at 0.045351 ms
+2026-12-05 05:22:28.882 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] loaded low-tide: 170.342585 s, first beat at 0.022676 ms
+2026-12-05 05:22:29.421 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] loaded varanda: 157.397052 s, first beat at 0.090703 ms
+2026-12-05 05:22:29.573 I  GroovelineHeadliner[22461:10aab] [org.grooveline.headliner:game] loaded dubplate: 156.117574 s, first beat at 0.068027 ms
