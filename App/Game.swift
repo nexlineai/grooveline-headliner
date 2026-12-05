@@ -42,6 +42,8 @@ final class Game: ObservableObject {
 
     /// The one purchase (chapters 3 to 12); injected into the views too.
     let store = Store()
+    /// On-demand career media pack (chapters 3 to 12 on Cloudflare R2); bundled no-op in `BUNDLE_ALL_CONTENT` builds.
+    let pack = CareerPack()
 
     func toggleUnlock() {
         // The App Store build ignores the hidden hold (TestFlight and Zé's own builds keep it).
@@ -179,7 +181,8 @@ final class Game: ObservableObject {
         } else {
             gameLog.info("audio engine running at \(self.engine.sampleRate, privacy: .public) Hz, buffer \(self.engine.bufferSeconds * 1000, privacy: .public) ms")
         }
-        for (deck, track) in zip(engine.decks, tracks) where !deck.isLoaded {
+        let playable = tracks.filter { Media.url(forResource: $0.id, withExtension: "m4a", subdirectory: "Tracks") != nil }
+        for (deck, track) in zip(engine.decks, playable) where !deck.isLoaded {
             load(track, on: deck)
         }
         if let night {
@@ -269,6 +272,11 @@ final class Game: ObservableObject {
             screen = home
             return
         }
+        // Paid chapters cannot start until their media pack has downloaded.
+        if let missing = screens.compactMap({ Chapters.chapter(of: $0) }).first(where: { Store.isPaid(chapter: $0) && !pack.isChapterReady($0) }) {
+            screen = .chapter(missing)
+            return
+        }
         self.home = home
         queue = screens
         // THE NIGHT BEFORE and MERIDIAN play the bag you packed: with none packed yet, THE BAG
@@ -328,7 +336,7 @@ final class Game: ObservableObject {
     }
 
     func load(_ track: TrackInfo, on deck: Deck) {
-        guard let url = Bundle.main.url(forResource: track.id, withExtension: "m4a") else {
+        guard let url = Media.url(forResource: track.id, withExtension: "m4a", subdirectory: "Tracks") else {
             gameLog.error("no audio file for \(track.id, privacy: .public)")
             return
         }

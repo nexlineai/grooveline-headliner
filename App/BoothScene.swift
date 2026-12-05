@@ -418,7 +418,7 @@ final class BoothScene: SKScene {
         if roomPlayers[mood] == nil {
             // A room without a loop for this mood borrows the nearest mood it has (the shop only nods).
             let order = [mood, 1, 2, 0, 3]
-            guard let url = order.lazy.compactMap({ Bundle.main.url(forResource: "room-\(self.room)-\(Self.moodNames[$0])", withExtension: "mp4") }).first
+            guard let url = order.lazy.compactMap({ Media.url(forResource: "room-\(self.room)-\(Self.moodNames[$0])", withExtension: "mp4", subdirectory: "Art") }).first
             else { return nil }
             let player = AVQueuePlayer()
             player.isMuted = true

@@ -9,6 +9,7 @@ struct HeadlinerApp: App {
             RootView()
                 .environmentObject(game)
                 .environmentObject(game.store)
+                .environmentObject(game.pack)
                 .preferredColorScheme(.dark)
                 .statusBarHidden(true)
                 .persistentSystemOverlays(.hidden)

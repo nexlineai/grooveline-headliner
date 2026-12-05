@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The privacy manifest the App Store requires. The game collects nothing, tracks nobody and has
-     no network code. It keeps its own settings and progress in UserDefaults (CA92.1: read and
-     written by this app only), and times the decks and the room with the system clock (35F9.1:
-     time between events inside the app). -->
+<!-- The privacy manifest the App Store requires. The game collects no personal data and tracks
+     nobody. After purchasing chapters 3-12, it sends the StoreKit transaction id to grooveline.org
+     to fetch a short-lived ticket and download the career media pack (no accounts, no analytics).
+     It keeps its own settings and progress in UserDefaults (CA92.1: read and written by this app
+     only), and times the decks and the room with the system clock (35F9.1: time between events
+     inside the app). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

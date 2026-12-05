@@ -298,11 +298,14 @@ struct CareerProgress: Codable, Equatable {
 struct ChapterView: View {
     @EnvironmentObject var game: Game
     @EnvironmentObject var store: Store
+    @EnvironmentObject var pack: CareerPack
     @Environment(\.requestReview) private var requestReview
     let chapter: Chapter
 
     /// A paid chapter without the purchase: its steps are shown but locked, with the offer.
     private var paywalled: Bool { Store.isPaid(chapter: chapter.number) && !store.careerOpen }
+    /// A paid chapter the player owns whose media pack is not on the phone yet.
+    private var needsPack: Bool { Store.isPaid(chapter: chapter.number) && store.careerOpen && !pack.isChapterReady(chapter.number) }
     /// Reached in story order (always true when Chapters.locked is off).
     private var reached: Bool { Chapters.reached(chapter.number, game.progress) }
 
@@ -371,6 +374,8 @@ struct ChapterView: View {
                         unlockCard
                     } else if !reached {
                         ownedAheadCard
+                    } else if needsPack {
+                        downloadCard
                     } else if let next = nextChapter {
                         // Chapter finished: on to the next one (this one can still be played again).
                         Button { game.screen = .chapter(next) } label: {
@@ -461,6 +466,122 @@ struct ChapterView: View {
                     .padding(.vertical, 12)
                     .background(Capsule().fill(GroovelineLogo.teal))
             }
+            if !CareerPack.isBundled && !pack.isReady && store.hasVerifiedTransaction {
+                if pack.state == .downloading {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ProgressView(value: pack.progress).tint(GroovelineLogo.teal)
+                        Text("Downloading Ch 3–12: \(pack.downloadedMB) / \(pack.totalMB) MB")
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                    .padding(.top, 4)
+                } else {
+                    Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
+                        Text("PRE-DOWNLOAD CH 3–12  ·  \(pack.remainingMB) MB")
+                            .font(.system(size: 10, weight: .heavy))
+                            .tracking(1.5)
+                            .foregroundStyle(GroovelineLogo.teal)
+                    }
+                    .padding(.top, 2)
+                }
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    /// Shown for an owned paid chapter whose media pack still needs to be downloaded.
+    private var downloadCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("CHAPTERS 3–12 DOWNLOAD")
+                .font(.system(size: 11, weight: .heavy))
+                .tracking(3)
+                .foregroundStyle(GroovelineLogo.teal)
+            if !store.hasVerifiedTransaction {
+                Text("Tap UNLOCK (free in TestFlight) or Restore Purchase to verify your download.")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let price = store.priceText {
+                    Button { Task { await store.buy() } } label: {
+                        Text("UNLOCK  ·  \(price)")
+                            .font(.system(size: 14, weight: .heavy))
+                            .tracking(2)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 10)
+                            .background(Capsule().fill(GroovelineLogo.teal))
+                    }
+                    .disabled(store.busy)
+                }
+                Button { Task { await store.restore() } } label: {
+                    Text("RESTORE PURCHASE")
+                        .font(.system(size: 11, weight: .heavy))
+                        .tracking(2)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .disabled(store.busy)
+            } else {
+                switch pack.state {
+                case .downloading:
+                    ProgressView(value: pack.progress)
+                        .tint(GroovelineLogo.teal)
+                    Text("\(pack.downloadedMB) / \(pack.totalMB) MB  ·  \(pack.completedFiles)/\(pack.totalFiles) files")
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.85))
+                    Text("Chapter 3 unlocks as soon as its records arrive. Chapters 1–2 work offline.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { Task { @MainActor in pack.pause() } } label: {
+                        Text("PAUSE")
+                            .font(.system(size: 11, weight: .heavy))
+                            .tracking(2)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                case .paused:
+                    Text("Paused at \(pack.downloadedMB) / \(pack.totalMB) MB. Downloaded files are kept.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
+                        Text("RESUME  ·  \(pack.remainingMB) MB")
+                            .font(.system(size: 14, weight: .heavy))
+                            .tracking(2)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 11)
+                            .background(Capsule().fill(GroovelineLogo.teal))
+                    }
+                case .failed(let msg):
+                    Text(msg)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Color(Palette.orange))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
+                        Text("TRY AGAIN  ·  \(pack.remainingMB) MB")
+                            .font(.system(size: 14, weight: .heavy))
+                            .tracking(2)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 11)
+                            .background(Capsule().fill(GroovelineLogo.teal))
+                    }
+                case .needed, .ready:
+                    Text("One-time ~\(pack.remainingMB) MB download (chapter 3 unlocks first). Chapters 1–2 work offline without it.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
+                        Text("DOWNLOAD  ·  \(pack.remainingMB) MB")
+                            .font(.system(size: 14, weight: .heavy))
+                            .tracking(2)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 11)
+                            .background(Capsule().fill(GroovelineLogo.teal))
+                    }
+                }
+            }
         }
         .padding(.top, 8)
     }
@@ -472,6 +593,12 @@ struct ChapterView: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.white.opacity(0.82))
                 .fixedSize(horizontal: false, vertical: true)
+            if !CareerPack.isBundled {
+                Text("Chapters 1–2 work offline. Chapters 3–12 require a one-time ~\(CareerPack.estimatedDownloadMB) MB download after unlocking.")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.58))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let price = store.priceText {
                 Button { Task { await store.buy() } } label: {
                     Text("UNLOCK CAREER  ·  \(price)")
@@ -538,8 +665,8 @@ struct ChapterView: View {
 
     private func row(_ step: ChapterStep, index: Int) -> some View {
         let done = game.progress.done(step)
-        let open = !paywalled && reached && (!Chapters.locked || index <= (nextIndex ?? chapter.steps.count))
-        let isNext = !paywalled && reached && index == nextIndex
+        let open = !paywalled && !needsPack && reached && (!Chapters.locked || index <= (nextIndex ?? chapter.steps.count))
+        let isNext = !paywalled && !needsPack && reached && index == nextIndex
         let icon: String
         switch step.kind {
         case .story: icon = "film"

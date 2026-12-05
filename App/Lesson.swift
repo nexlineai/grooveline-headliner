@@ -1056,7 +1056,7 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
         voice?.stop()
         voice = nil
         speaking = false
-        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+        guard let url = Media.url(forResource: name, withExtension: "m4a", subdirectory: "Lessons"),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.delegate = self
         voice = player

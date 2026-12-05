@@ -175,7 +175,7 @@ struct CreditsView: View {
     // MARK: - Running it
 
     private func start() {
-        if let url = Bundle.main.url(forResource: WhiteLabel.id, withExtension: "m4a"),
+        if let url = Media.url(forResource: WhiteLabel.id, withExtension: "m4a", subdirectory: "Tracks"),
            let player = try? AVAudioPlayer(contentsOf: url) {
             try? AVAudioSession.sharedInstance().setActive(true)
             player.currentTime = Self.dropAt

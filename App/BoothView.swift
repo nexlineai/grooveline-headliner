@@ -187,7 +187,11 @@ struct BoothView: View {
             let open = Chapters.recordsOpen(game.progress)
             // The white label is yours once you have played it at MERIDIAN.
             let played = (game.progress.stars[Nights.meridian.id] ?? 0) > 0
-            return Self.newestFirst(game.tracks.filter { open.contains($0.chapter ?? 1) && ($0.id != WhiteLabel.id || played) })
+            return Self.newestFirst(game.tracks.filter {
+                open.contains($0.chapter ?? 1)
+                && ($0.id != WhiteLabel.id || played)
+                && Media.url(forResource: $0.id, withExtension: "m4a", subdirectory: "Tracks") != nil
+            })
                 + (game.progress.track != nil ? [Studio.cutInfo()] : [])
         }
         var chapter = Int.max

@@ -17,12 +17,15 @@ enum Palette {
 }
 
 enum Art {
-    /// A picture shipped in the app (`App/Art/<name>.jpg`).
+    /// A picture shipped in the app or career pack (`Art/<name>.jpg` or `Story/<name>.jpg`).
     static func image(_ name: String) -> UIImage? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        guard let url = Media.url(forResource: name, withExtension: "jpg", subdirectory: "Art") else { return nil }
         return UIImage(contentsOfFile: url.path)
     }
 
-    /// A story picture (`App/Story/<name>.jpg`); same lookup, the bundle is flat.
-    static func storyImage(_ name: String) -> UIImage? { image(name) }
+    /// A story picture (`Story/<name>.jpg`); checks bundle first, then the career pack.
+    static func storyImage(_ name: String) -> UIImage? {
+        guard let url = Media.url(forResource: name, withExtension: "jpg", subdirectory: "Story") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
 }

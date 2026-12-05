@@ -20,8 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - run: xcodebuild -version
-      - name: Generate the Xcode project
-        run: brew install xcodegen && xcodegen generate
+      - name: Generate the Xcode project (full bundle for offline store screenshots)
+        run: brew install xcodegen && BUNDLE_ALL_CONTENT=1 scripts/gen-project.sh
       - name: Store screenshots
         run: scripts/ci-store-shots.sh
         env:

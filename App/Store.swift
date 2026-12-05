@@ -30,6 +30,9 @@ final class Store: ObservableObject {
 
     /// The player owns the career (cached so the game works offline).
     @Published private(set) var owned: Bool = UserDefaults.standard.bool(forKey: "careerOwned")
+    /// Verified StoreKit transaction id + environment hint used to fetch a download ticket for chapters 3-12.
+    @Published private(set) var transactionID: String? = UserDefaults.standard.string(forKey: "careerTransactionID")
+    @Published private(set) var transactionEnvironment: String? = UserDefaults.standard.string(forKey: "careerTransactionEnv")
     @Published private(set) var product: Product?
     /// The product was asked for and did not come (no such product yet, no network, ...).
     @Published private(set) var productFailed = false
@@ -45,7 +48,7 @@ final class Store: ObservableObject {
             for await result in Transaction.updates {
                 guard case .verified(let transaction) = result else { continue }
                 if transaction.productID == Store.careerID {
-                    await self?.set(owned: transaction.revocationDate == nil)
+                    await self?.record(transaction: transaction)
                 }
                 await transaction.finish()
             }
@@ -80,6 +83,9 @@ final class Store: ObservableObject {
         return false
     }
 
+    /// True when the app holds a verified StoreKit transaction id (production or sandbox) for the career pack gate.
+    var hasVerifiedTransaction: Bool { transactionID != nil }
+
     /// Is this chapter behind the purchase (whether or not it has been bought)?
     static func isPaid(chapter number: Int) -> Bool { number >= firstPaidChapter }
 
@@ -93,9 +99,29 @@ final class Store: ObservableObject {
 
     // MARK: StoreKit
 
-    @MainActor private func set(owned value: Bool) {
-        owned = value
-        UserDefaults.standard.set(value, forKey: "careerOwned")
+    private static func environmentHint(_ env: AppStore.Environment) -> String? {
+        if env == .production { return "production" }
+        if env == .sandbox { return "sandbox" }
+        return nil
+    }
+
+    @MainActor private func record(transaction: Transaction) {
+        let active = transaction.revocationDate == nil
+        owned = active
+        UserDefaults.standard.set(active, forKey: "careerOwned")
+        if active {
+            let id = String(transaction.id)
+            let env = Self.environmentHint(transaction.environment)
+            transactionID = id
+            transactionEnvironment = env
+            UserDefaults.standard.set(id, forKey: "careerTransactionID")
+            UserDefaults.standard.set(env, forKey: "careerTransactionEnv")
+        } else {
+            transactionID = nil
+            transactionEnvironment = nil
+            UserDefaults.standard.removeObject(forKey: "careerTransactionID")
+            UserDefaults.standard.removeObject(forKey: "careerTransactionEnv")
+        }
     }
 
     /// What this Apple ID owns now. Only ever turns ownership on: a refund arrives through
@@ -104,7 +130,7 @@ final class Store: ObservableObject {
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result,
                transaction.productID == Store.careerID, transaction.revocationDate == nil {
-                await set(owned: true)
+                await record(transaction: transaction)
             }
         }
     }
@@ -129,7 +155,7 @@ final class Store: ObservableObject {
             switch try await product.purchase() {
             case .success(let result):
                 if case .verified(let transaction) = result {
-                    await set(owned: true)
+                    await record(transaction: transaction)
                     await transaction.finish()
                 } else {
                     await MainActor.run { message = "The purchase could not be verified. Nothing was charged." }

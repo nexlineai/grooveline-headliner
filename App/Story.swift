@@ -120,7 +120,7 @@ final class StoryPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
         guard let shot else { return }
         var queue: [AVPlayerItem] = []
         for (i, line) in shot.lines.enumerated() {
-            guard let name = line.clip, let url = Bundle.main.url(forResource: name, withExtension: "mp4") else { continue }
+            guard let name = line.clip, let url = Media.url(forResource: name, withExtension: "mp4", subdirectory: "Story") else { continue }
             let item = AVPlayerItem(url: url)
             items[i] = item
             queue.append(item)
@@ -143,7 +143,7 @@ final class StoryPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
         video?.pause()
         if let name = line.voice,
-           let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+           let url = Media.url(forResource: name, withExtension: "m4a", subdirectory: "Story"),
            let sound = try? AVAudioPlayer(contentsOf: url) {
             sound.delegate = self
             voice = sound

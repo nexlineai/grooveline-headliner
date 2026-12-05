@@ -32,8 +32,12 @@ run build/archive.log xcodebuild archive -project GroovelineHeadliner.xcodeproj 
   DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${auth[@]}"
 
 # The App Store refuses uploads without the privacy manifest.
-[ -f build/GroovelineHeadliner.xcarchive/Products/Applications/GroovelineHeadliner.app/PrivacyInfo.xcprivacy ] \
+app=build/GroovelineHeadliner.xcarchive/Products/Applications/GroovelineHeadliner.app
+[ -f "$app/PrivacyInfo.xcprivacy" ] \
   || { echo "::error::PrivacyInfo.xcprivacy is not in the archive"; exit 1; }
+# Verify the slim R2 pack split took effect (chapters 3-12 media excluded).
+[ ! -f "$app/white-label.m4a" ] \
+  || { echo "::error::Paid chapter 3-12 media (white-label.m4a) leaked into TestFlight archive"; exit 1; }
 
 # destination=upload in ExportOptions sends the build straight to App Store Connect.
 run build/export.log xcodebuild -exportArchive -archivePath build/GroovelineHeadliner.xcarchive \

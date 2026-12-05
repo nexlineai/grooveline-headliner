@@ -612,7 +612,7 @@ final class NightRunner: ObservableObject {
         commentBy = who ?? info.coach
         comment = line.text
         var seconds = 3.0
-        if let url = Bundle.main.url(forResource: line.voice, withExtension: "m4a"),
+        if let url = Media.url(forResource: line.voice, withExtension: "m4a", subdirectory: "Lessons"),
            let player = try? AVAudioPlayer(contentsOf: url) {
             voice?.stop()
             voice = player

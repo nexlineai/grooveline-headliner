@@ -11,10 +11,10 @@ packages:
 settings:
   base:
     # Must equal the App Store version string typed on the version page in App Store Connect.
-    # 1.0 went live 20 Nov 2026; 1.1.0 carries build 6's cleanup plus iOS 17+, CUE preview,
-    # beat-reactive room lighting, paywall polish, studio pattern save, and App Store review prompt.
+    # 1.0 went live 20 Nov 2026; 1.1.0 went live 23 Nov (iOS 17+, EU live 3 Dec);
+    # 1.2.0 moves chapters 3-12 media to the gated Cloudflare R2 pack (~65 MB initial download).
     # testflight.yml refuses a tag that does not match this value.
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     # CI overrides this with the workflow run number; every upload needs a higher one.
     # Nothing here is the App Store build number: that is BUILD_NUMBER = github.run_number.
     CURRENT_PROJECT_VERSION: "1"
@@ -49,7 +49,7 @@ targets:
         UIStatusBarHidden: true
         # Let the booth run at 120 Hz on ProMotion phones.
         CADisableMinimumFrameDurationOnPhone: true
-        # No network code at all, so the export questionnaire is skipped on every upload.
+        # Standard HTTPS only (exempt under Apple encryption rules), so the export questionnaire is skipped.
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
