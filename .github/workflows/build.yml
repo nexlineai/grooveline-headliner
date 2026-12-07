@@ -6,9 +6,9 @@ name: build
 on:
   push:
     branches: [main]
-    # The web version has its own workflow (web.yml, Linux): a push that only touches web/ (or only
+    # The web version (web.yml) and Android (android.yml) have their own Linux workflows: a push that only touches web/ or android/ (or only
     # notes like CLAUDE.md) must not start a Mac build, nor cancel one that is running.
-    paths-ignore: ['web/**', '.github/workflows/web.yml', '**/*.md']
+    paths-ignore: ['web/**', '.github/workflows/web.yml', 'android/**', '.github/workflows/android.yml', '**/*.md']
     # All ~90 screenshots (about 25 minutes) only on a tag: git tag full-shots-N && git push origin full-shots-N
     tags: ['full-shots-*']
   workflow_dispatch:

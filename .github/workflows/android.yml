@@ -1,0 +1,44 @@
+# Android (Trusted Web Activity around grooveline.org/headliner/): a debug APK on every push that
+# touches android/ (artifact, 7 days, to sideload for testing). Linux runner, free on a public repo.
+# No secrets anywhere in this workflow. Never use pull_request_target. The Play upload key will
+# live only in an approval-gated environment, like `testflight`.
+name: android
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: '9.9.3'
+      - name: Debug APK
+        run: gradle --no-daemon -p android assembleDebug
+      - name: Signing certificate (debug key, changes every run)
+        run: |
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk)
+          ls -l "$apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$apk" | grep -i sha-256 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: headliner-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7

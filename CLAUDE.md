@@ -483,6 +483,18 @@ Plan and log: vault `04_projects/grooveline/notes/headliner-other-platforms.md`.
   (real workerd + local R2 + a stub Apple server). Not confirmed by Apple's docs and to check on the first real answer: the field `signedTransactionInfo`,
   that TestFlight purchases are sandbox, the .p8 format. Each file is one Worker request (437 for a full install): Workers Free allows 100k a day.
 
+## Android (`android/`, started 7 Dec 2026)
+Plan and log: vault `04_projects/grooveline/notes/2026-12-07-headliner-android-plan.md`.
+- A **Trusted Web Activity**: Chrome draws the live web game (`https://grooveline.org/headliner/?app=android`) full screen,
+  so the Android app IS the web version (same audio path with cross-origin isolation, same MIDI, a web deploy updates it).
+  No Kotlin/Java: `android-browser-helper`'s `LauncherActivity` is configured in `AndroidManifest.xml` (landscape,
+  sticky-immersive, splash). `applicationId` `org.grooveline.headliner` = the iPhone bundle id; it can never change once on Play.
+- Build: CI only (`.github/workflows/android.yml`, Linux, debug APK artifact for 7 days). Nothing Android is installed on
+  Omarchy (disk). `build.yml` ignores `android/**`.
+- Full screen without a URL bar needs `https://grooveline.org/.well-known/assetlinks.json` listing the signing key's
+  SHA-256 (Play App Signing key for store builds). Until then the app shows Chrome's URL bar; it still plays.
+- Paid chapters on Play must use **Google Play Billing** (Digital Goods API inside the TWA), never Paddle. Not built yet.
+
 ## Assets
 - `tools/music/make.mjs ID [ID ...]`: synthesizes the original tracks into `App/Tracks/` (+
   `tracks.json`); `--all` re-renders every one, including the approved ones, so name the ids.

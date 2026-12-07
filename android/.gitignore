@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# Never commit signing material: the Play upload key lives only in an approval-gated environment.
+*.jks
+*.keystore

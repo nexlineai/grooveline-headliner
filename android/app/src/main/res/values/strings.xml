@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Headliner</string>
+    <!-- ?app=android lets the web game know it runs inside the Android app (Play Billing, no App Store badge). -->
+    <string name="launch_url">https://grooveline.org/headliner/?app=android</string>
+    <string name="asset_statements">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {\"namespace\": \"web\", \"site\": \"https://grooveline.org\"}
+        }]
+    </string>
+    <string name="provider_authority">org.grooveline.headliner.fileprovider</string>
+</resources>

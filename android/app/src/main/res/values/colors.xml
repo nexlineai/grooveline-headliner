@@ -1,0 +1,5 @@
+<resources>
+    <!-- The web game's --night background and the icon's corner colour. -->
+    <color name="night">#070910</color>
+    <color name="splash">#1B162A</color>
+</resources>
