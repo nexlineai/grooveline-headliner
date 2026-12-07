@@ -2,6 +2,10 @@
 // 3-12 need the career, bought once and tied to an email address (a link in your mail, no password).
 // This file is only what the page SHOWS: the paid media are withheld by the Worker, so nothing
 // here (or in the browser's storage) can open them.
+// In the Android app (app.ts) the career is bought through Google Play instead (store/play.ts): no email, no Paddle.
+
+import { appKind } from "./app.ts";
+import { buyCareer, playState, realPlayDeps } from "./store/play.ts";
 
 export interface Account {
   /** The paywall is on for this visitor (off: everything is open, as before). */
@@ -10,6 +14,12 @@ export interface Account {
   email: string | null;
   /** Owns the career (always true while the paywall is off). */
   owns: boolean;
+  /** Where the career is bought: the web (Paddle, an email sign-in) or Google Play (the Android app). */
+  store: "web" | "play";
+  /** Play only: the price in the player's currency as Play says it, whether Play could be asked, and a line for the offer. */
+  price?: string | null;
+  playReady?: boolean;
+  message?: string | null;
 }
 
 /** What the unlock costs, as the buttons say it: 4.99 in dollars and in euros (the Paddle price has a euro override for the euro countries). The
@@ -17,7 +27,8 @@ export interface Account {
 export const PRICE_TEXT = "$4.99 / €4.99";
 export const FIRST_PAID_CHAPTER = 3;
 
-let state: Account = { paywall: false, signedIn: false, email: null, owns: true };
+const OPEN: Account = { paywall: false, signedIn: false, email: null, owns: true, store: "web" };
+let state: Account = OPEN;
 export const account = (): Account => state;
 /** A chapter the player cannot open yet because the career is not unlocked. */
 export const paywalled = (chapter: number): boolean => state.paywall && !state.owns && chapter >= FIRST_PAID_CHAPTER;
@@ -31,17 +42,47 @@ function set(next: Account): void {
 }
 
 /** Asks the Worker who this is. A server that does not answer (the dev server, an error) leaves
- * the game open: the Worker is the gate, the page only shows it. */
+ * the game open: the Worker is the gate, the page only shows it. In the Android app: asks Google Play. */
 export async function refreshAccount(): Promise<Account> {
+  const app = appKind();
+  if (app === "android-debug") { set(OPEN); return state; } // the sideloaded test build: no Play Billing there, everything open
+  if (app === "android") {
+    const p = await playState(realPlayDeps());
+    set({ paywall: true, signedIn: false, email: null, owns: p.owns, store: "play", price: p.price, playReady: p.available, message: p.message ?? playNote });
+    return state;
+  }
   try {
     const res = await fetch("api/me", { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(6000) }); // never hold the game back
-    if (!res.ok) { set({ paywall: false, signedIn: false, email: null, owns: true }); return state; }
+    if (!res.ok) { set(OPEN); return state; }
     const j = await res.json() as { paywall?: boolean; signedIn?: boolean; email?: string; owns?: boolean };
     set(j.paywall
-      ? { paywall: true, signedIn: !!j.signedIn, email: j.signedIn ? j.email ?? null : null, owns: !!j.owns }
-      : { paywall: false, signedIn: false, email: null, owns: true });
+      ? { paywall: true, signedIn: !!j.signedIn, email: j.signedIn ? j.email ?? null : null, owns: !!j.owns, store: "web" }
+      : OPEN);
   } catch {
-    set({ paywall: false, signedIn: false, email: null, owns: true });
+    set(OPEN);
+  }
+  return state;
+}
+
+/** The last thing a Play purchase or restore had to say (shown on the offer until the next one). */
+let playNote: string | null = null;
+
+/** Android app: UNLOCK CAREER = Google Play's purchase sheet. */
+export async function buyOnPlay(): Promise<Account> {
+  const r = await buyCareer(realPlayDeps());
+  playNote = r.message;
+  await refreshAccount();
+  if (r.owns && !state.owns) set({ ...state, owns: true }); // Play took it; its list may lag a moment behind
+  return state;
+}
+
+/** Android app: RESTORE = ask Play again (a purchase made on another phone with the same Google account). */
+export async function restoreOnPlay(): Promise<Account> {
+  playNote = null;
+  await refreshAccount();
+  if (!state.owns) {
+    playNote = state.playReady ? "No purchase of the career on this Google account." : "Google Play could not be asked. Update Chrome and the Play Store, then try again.";
+    set({ ...state, message: playNote });
   }
   return state;
 }

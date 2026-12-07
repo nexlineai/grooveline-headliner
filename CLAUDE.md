@@ -485,15 +485,37 @@ Plan and log: vault `04_projects/grooveline/notes/headliner-other-platforms.md`.
 
 ## Android (`android/`, started 7 Dec 2026)
 Plan and log: vault `04_projects/grooveline/notes/2026-12-07-headliner-android-plan.md`.
-- A **Trusted Web Activity**: Chrome draws the live web game (`https://grooveline.org/headliner/?app=android`) full screen,
-  so the Android app IS the web version (same audio path with cross-origin isolation, same MIDI, a web deploy updates it).
-  No Kotlin/Java: `android-browser-helper`'s `LauncherActivity` is configured in `AndroidManifest.xml` (landscape,
-  sticky-immersive, splash). `applicationId` `org.grooveline.headliner` = the iPhone bundle id; it can never change once on Play.
-- Build: CI only (`.github/workflows/android.yml`, Linux, debug APK artifact for 7 days). Nothing Android is installed on
-  Omarchy (disk). `build.yml` ignores `android/**`.
-- Full screen without a URL bar needs `https://grooveline.org/.well-known/assetlinks.json` listing the signing key's
-  SHA-256 (Play App Signing key for store builds). Until then the app shows Chrome's URL bar; it still plays.
-- Paid chapters on Play must use **Google Play Billing** (Digital Goods API inside the TWA), never Paddle. Not built yet.
+- A **Trusted Web Activity**: Chrome draws the live web game full screen, so the Android app IS the web version (same audio path
+  with cross-origin isolation, same MIDI, a web deploy updates it). `applicationId` `org.grooveline.headliner` = the iPhone bundle
+  id (permanent once on Play). Launch URL per build type (`resValue` in `app/build.gradle.kts`): release `?app=android`, debug
+  `?app=android-debug` (a sideloaded build cannot use Play Billing, so the page opens everything there).
+- Native parts (Java, no Kotlin): `DelegationService` (registers the Digital Goods handler; `billing` 1.2.0 = Play Billing Library
+  8.3.0), android-browser-helper's `PaymentActivity`/`PaymentService` (manifest), `ReviewActivity` (Play's in-app review sheet; the
+  page opens it with `intent://review#Intent;scheme=headliner;package=org.grooveline.headliner;end`).
+- Build: CI only (`.github/workflows/android.yml`, Linux: debug APK artifact for 7 days + an unsigned release build to catch
+  release-only errors; Gradle errors go into a public annotation). Nothing Android is installed on Omarchy. `build.yml` ignores
+  `android/**`. No release signing yet (planned: upload key only in an approval-gated `play` environment).
+- **Page side** (`web/src/app.ts`, `web/src/store/play.ts`): `?app=` (kept in sessionStorage; localStorage is SHARED with Chrome's
+  own grooveline.org tabs) adds `body.in-app` (no App Store badge, web sign-in, "Web preview", links to the radio site: inside the
+  app they would open grooveline.org in it). The career is bought through **Google Play only** (Play's rules: never Paddle in the app):
+  Digital Goods API (price, purchases) + `PaymentRequest` (`https://play.google.com/billing`, sku `org.grooveline.headliner.career`).
+  The lock is in the page from Play's answer (as on the iPhone); a YES the Worker confirmed is remembered (`headliner.playOwned`) and
+  used when Play cannot be asked, a NO never is. Review: `maybeAskReview` at a night's CONTINUE (a click: Chrome opens an app link
+  only right after one): milestones `first-party`, `saturday-shift`, `cave-warm-up`, `meridian`, 2+ stars, once a visit, each once,
+  3 at most (Zé, 7 Dec, the iPhone's 1.2.1 rule).
+- **Worker side** (`web/tools/paywall/play.js`): `POST /headliner/api/play-ack {purchaseToken}` asks Google (service account RS256
+  JWT -> OAuth token -> `purchases.products.get`) and **ACKNOWLEDGES** (Chrome's docs: the backend must; Play refunds a purchase
+  not acknowledged within three days). The page sends every purchase AND every listed purchase on each launch, so a missed
+  acknowledge is caught up. Errors (401/403 = our service account or its Play Console permissions, 429, 5xx) are 502, never
+  "not owned". It sets `hl_play` (HMAC, 30 days), which `gateMedia` accepts, so turning the web's PAYWALL on never locks out a Play
+  buyer. Config: vars `PLAY_PACKAGE`, `PLAY_PRODUCT_ID`, secret `PLAY_SERVICE_ACCOUNT` (`bash tools/paywall-setup.sh play KEY.json`).
+  Not confirmed against a real answer yet: check the first license-tester purchase shows as acknowledged in Play Console.
+- **assetlinks.json** (full screen without Chrome's URL bar, and the Digital Goods API) is served by THIS Worker
+  (`grooveline.org/.well-known/assetlinks.json` route, `ANDROID_CERT_SHA256` = the Play App Signing key's SHA-256), so a radio-site
+  deploy can never take it away; empty = the site answers (404 today).
+- Tests: `web/test/play.test.ts` (fake Google checks our JWT with the public key; acknowledge once; 502 vs not owned; the gate
+  cookie; assetlinks), `web/test/play-store.test.ts` (app detection, review rule, ownership and purchase rules against a fake Play).
+  On a device, if `PaymentRequest.show()` rejects with NotSupported, check CSP `connect-src` first (not added: unverified need).
 
 ## Assets
 - `tools/music/make.mjs ID [ID ...]`: synthesizes the original tracks into `App/Tracks/` (+

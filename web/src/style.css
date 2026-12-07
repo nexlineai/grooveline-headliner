@@ -380,6 +380,12 @@ button.mini.on { border-color: var(--orange); color: var(--orange); }
 #title-store { display: block; margin-top: 14px; line-height: 0; }
 #title-store img { display: block; height: 40px; width: auto; }
 #title-store:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 8px; }
+/* Inside the Android app (src/app.ts): Google Play is the store, so no App Store badge, no web sign-in, and no links out to the
+   radio site (in the app they would open grooveline.org inside it). An empty hint line takes no room (it only shows errors there). */
+body.in-app #title-store, body.in-app #title-home, body.in-app #title-account, body.in-app .zdb a.live { display: none; }
+body.in-app #start .hint:empty { display: none; }
+.unlock-card .status { color: var(--orange); font-size: 13px; }
+.unlock-card .primary:disabled, .unlock-card .quiet:disabled { opacity: 0.45; cursor: default; }
 #account { z-index: 9; top: 8vh; width: min(460px, 92vw); }
 #account-body p { color: var(--ink); font-size: 15px; line-height: 1.4; }
 #account-body .ok { color: var(--teal); font-weight: 700; }

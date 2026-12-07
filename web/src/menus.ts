@@ -20,9 +20,9 @@ export interface ChapterActions {
   back: () => void;
   /** The chapter is for the full career and this player does not have it (the web's paywall). */
   paywalled: (chapter: number) => boolean;
-  /** Go and pay (asks for the email first when nobody is signed in). */
+  /** Go and pay (asks for the email first when nobody is signed in; Google Play's sheet in the Android app). */
   unlock: () => void;
-  /** Open the sign-in sheet (someone who bought it already). */
+  /** Open the sign-in sheet (someone who bought it already; RESTORE in the Android app). */
   signIn: () => void;
 }
 
@@ -92,14 +92,25 @@ export function showChapter(root: HTMLElement, chapters: Chapter[], chapter: Cha
   root.append(back, body);
 }
 
-/** The offer at the door of chapter 3 (as on the iPhone, with an email link instead of the App Store's sign-in). */
+/** The offer at the door of chapter 3 (as on the iPhone, with an email link instead of the App Store's sign-in; in the Android app,
+ * Google Play's purchase sheet and RESTORE, as on the iPhone). */
 function unlockCard(act: ChapterActions): HTMLElement {
   const card = el("div", "unlock-card");
   card.append(el("p", "", "10 more chapters · 60+ original records · vinyl by ear, drum machine, B2B and a 60,000-person festival. One purchase, no ads, no subscription."));
-  const buy = el("button", "primary", "UNLOCK CAREER");
-  buy.addEventListener("click", act.unlock);
-  card.append(buy, el("p", "price", `${PRICE_TEXT} · one payment`));
   const who = account();
+  const buy = el("button", "primary", "UNLOCK CAREER") as HTMLButtonElement;
+  buy.addEventListener("click", () => { buy.disabled = true; act.unlock(); });
+  if (who.store === "play") {
+    buy.disabled = who.playReady === false;
+    card.append(buy, el("p", "price", who.price ? `${who.price} · one payment on Google Play` : "One payment on Google Play"));
+    const note = who.message ?? (who.playReady === false ? "Purchases need the app from Google Play and an up-to-date Chrome." : null);
+    if (note) card.append(el("p", "status", note));
+    const restore = el("button", "quiet", "RESTORE PURCHASE") as HTMLButtonElement;
+    restore.addEventListener("click", () => { restore.disabled = true; act.signIn(); });
+    card.append(restore);
+    return card;
+  }
+  card.append(buy, el("p", "price", `${PRICE_TEXT} · one payment`));
   if (who.signedIn) card.append(el("p", "who", `Signed in as ${who.email}`));
   const have = el("button", "quiet", who.signedIn ? "ACCOUNT" : "ALREADY BOUGHT IT? SIGN IN");
   have.addEventListener("click", act.signIn);

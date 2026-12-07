@@ -4,6 +4,7 @@
 #   bash tools/paywall-setup.sh paddle     the Paddle notification secret (after the Paddle account exists)
 #   bash tools/paywall-setup.sh apple FILE.p8 KEYID ISSUERID   the In-App Purchase key for the iPhone pack gate
 #   bash tools/paywall-setup.sh pack       turn on the pack's R2 binding (after tools/media-pack/upload.sh)
+#   bash tools/paywall-setup.sh play KEY.json   the Google Play service account key for the Android app (tools/paywall/play.js)
 # Safe to run again: it never deletes anything, and an existing database or secret is kept.
 # It does NOT deploy and does NOT switch the paywall on (PAYWALL stays "off" in wrangler.toml).
 set -e
@@ -19,6 +20,16 @@ if [ "$1" = "apple" ]; then
   printf '%s' "$3" | wrangler secret put APPSTORE_KEY_ID --config wrangler.toml
   printf '%s' "$4" | wrangler secret put APPSTORE_ISSUER_ID --config wrangler.toml
   echo "Done. Keep the .p8 file somewhere safe: Apple lets you download it only once. It must NOT go into the repo."
+  exit 0
+fi
+
+if [ "$1" = "play" ]; then
+  # The Android app's purchases: the JSON key of a Google Cloud service account that is invited in Play Console with access to
+  # orders (the Worker verifies and ACKNOWLEDGES every purchase; without it Play refunds them after three days).
+  [ -f "$2" ] || { echo "Usage: bash tools/paywall-setup.sh play /path/to/service-account-key.json"; exit 1; }
+  python3 -c 'import json,sys; k=json.load(open(sys.argv[1])); assert k.get("client_email") and k.get("private_key"), "not a service account key"' "$2"
+  wrangler secret put PLAY_SERVICE_ACCOUNT --config wrangler.toml < "$2"
+  echo "Done. Delete the downloaded key file (or keep it offline): it must NOT go into the repo. Then deploy (npm run deploy)."
   exit 0
 fi
 

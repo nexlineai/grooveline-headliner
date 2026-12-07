@@ -30,7 +30,8 @@ import { KEYS, attachKeys } from "./input/keys.ts";
 import { MidiInput, parseMidiConfig } from "./input/midi.ts";
 import type { Binding, TargetKind } from "./input/midi.ts";
 import { Credits } from "./game/credits.ts";
-import { account, fillAccount, goToCheckout, onAccountChange, paywalled, refreshAccount } from "./account.ts";
+import { account, buyOnPlay, fillAccount, goToCheckout, onAccountChange, paywalled, refreshAccount, restoreOnPlay } from "./account.ts";
+import { inApp, maybeAskReview } from "./app.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const engine = new DeckEngine();
@@ -238,8 +239,14 @@ function openChapter(n: number): void {
     open: (m) => openChapter(m),
     back: () => showTitle(),
     paywalled,
-    unlock: () => (account().signedIn ? goToCheckout() : openAccount("unlock")),
-    signIn: () => openAccount(""),
+    unlock: () => {
+      if (account().store === "play") { buyOnPlay().finally(() => { if (!chapterScreen.hidden) openChapter(chapter.number); }); return; }
+      if (account().signedIn) goToCheckout(); else openAccount("unlock");
+    },
+    signIn: () => {
+      if (account().store === "play") { restoreOnPlay().finally(() => { if (!chapterScreen.hidden) openChapter(chapter.number); }); return; }
+      openAccount("");
+    },
   });
 }
 
@@ -256,7 +263,7 @@ titleAccount.addEventListener("click", () => openAccount(""));
 /** The title's corner: SIGN IN, or the signed-in address. Nothing at all while the paywall is off. */
 function renderTitleAccount(): void {
   const a = account();
-  titleAccount.hidden = !a.paywall;
+  titleAccount.hidden = !a.paywall || a.store === "play"; // the Android app has no web account (Play is the account)
   titleAccount.textContent = a.signedIn ? (a.email ?? "ACCOUNT") : "SIGN IN";
   if (!accountSheet.hidden) fillAccount(accountBody, "", () => { accountSheet.hidden = true; });
 }
@@ -275,6 +282,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
     toast.hidden = false;
     setTimeout(() => { toast.hidden = true; }, 2500);
   }
+}
+
+// Inside the Android app (app.ts): no App Store badge, no "Web preview", no links out to the radio site (CSS: body.in-app).
+if (inApp()) {
+  document.body.classList.add("in-app");
+  title.querySelector(".hint")!.textContent = "";
 }
 
 $("title-play").addEventListener("click", () => {
@@ -600,6 +613,11 @@ $("result-continue").addEventListener("click", () => {
   const missed = !!night?.missed;
   if (lesson && lesson.stars !== null) Progress.record(progress, lesson.lesson.id, lesson.stars);
   if (night && night.stars !== null && !missed) Progress.record(progress, night.info.id, night.stars);
+  // The Android app asks for a Play review after milestone nights (app.ts; this click lets Chrome open the app's review screen).
+  if (night && night.stars !== null && !missed) {
+    const test = params.has("autostart") || params.has("night") || params.has("demo") || Progress.unlockedAll();
+    maybeAskReview(night.info.id, night.stars, test);
+  }
   result.hidden = true;
   if (sequence && !missed) { nextScreen(); return; }
   leave();

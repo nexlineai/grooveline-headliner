@@ -23,6 +23,11 @@ run_worker_first = true
 pattern = "grooveline.org/headliner*"
 zone_name = "grooveline.org"
 
+# The Android app's Digital Asset Links (tools/app.js; empty ANDROID_CERT_SHA256 = the site answers as before).
+[[routes]]
+pattern = "grooveline.org/.well-known/assetlinks.json"
+zone_name = "grooveline.org"
+
 # The paywall (23 Nov 2026, tools/paywall/, vault headliner-other-platforms.md item 8). DARK until
 # Zé flips PAYWALL to "on": "off" serves every file exactly as before and the game shows no lock.
 # A browser can try it first with /headliner/api/preview?on=1 (a cookie, only for that browser).
@@ -36,6 +41,9 @@ PADDLE_CLIENT_TOKEN = "test_1a555d0bf1d229ac062a7a63da8"   # SANDBOX client-side
 PADDLE_PRICE_ID = "pri_01m83v09yyj67txw3c8j1z6s17"        # SANDBOX price of "Grooveline Headliner: full career" (EUR 4.99 base, see the vault). Live: its own pri_
 APPLE_BUNDLE_ID = "org.grooveline.headliner"           # the iPhone career pack gate (tools/paywall/pack.js): which app and
 APPLE_PRODUCT_ID = "org.grooveline.headliner.career"   # which in-app purchase Apple must confirm
+PLAY_PACKAGE = "org.grooveline.headliner"              # the Android app (tools/paywall/play.js, assetlinks.json) and
+PLAY_PRODUCT_ID = "org.grooveline.headliner.career"    # its one-time Google Play product; the secret PLAY_SERVICE_ACCOUNT = the service account key JSON
+ANDROID_CERT_SHA256 = ""                               # signing key fingerprint(s) for assetlinks.json: the Play App Signing key from Play Console
 
 [[d1_databases]]
 binding = "DB"

@@ -67,6 +67,17 @@ export function createWorker(sizes, gated) {
         url.search = kept.length ? `?${kept.join("&")}` : "";
         return Response.redirect(url.toString(), 302);
       }
+      // The Android app (android/, a Trusted Web Activity) is trusted to show grooveline.org full screen only if this file lists its
+      // signing key. Served by THIS Worker (route in wrangler.toml), so no deploy of the radio site can take it away from Play buyers.
+      // ANDROID_CERT_SHA256 = the key fingerprints ("AB:CD:..."; comma or space between several: the Play App Signing key from Play
+      // Console, plus the upload key while testing). Not set: the site answers as before.
+      if (url.pathname === "/.well-known/assetlinks.json") {
+        const fingerprints = String(env.ANDROID_CERT_SHA256 ?? "").split(/[\s,]+/).filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/i.test(f)).map((f) => f.toUpperCase());
+        if (!fingerprints.length || !env.PLAY_PACKAGE) return fetch(request);
+        return new Response(JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: env.PLAY_PACKAGE, sha256_cert_fingerprints: fingerprints } }]), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" },
+        });
+      }
       if (!url.pathname.startsWith("/headliner/")) return fetch(request); // a neighbouring path stays with the site
       // The account API and the sign-in page (these answer POST too, so they come before the GET-only rule below).
       const answered = await paywall.handle(request, env, ctx, url);
