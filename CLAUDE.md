@@ -488,7 +488,8 @@ Plan and log: vault `04_projects/grooveline/notes/2026-12-07-headliner-android-p
 - A **Trusted Web Activity**: Chrome draws the live web game full screen, so the Android app IS the web version (same audio path
   with cross-origin isolation, same MIDI, a web deploy updates it). `applicationId` `org.grooveline.headliner` = the iPhone bundle
   id (permanent once on Play). Launch URL per build type (`resValue` in `app/build.gradle.kts`): release `?app=android`, debug
-  `?app=android-debug` (a sideloaded build cannot use Play Billing, so the page opens everything there).
+  `?app=android-debug` (a sideloaded build cannot use Play Billing, so the page opens everything there). Pinned to Chrome
+  (`LAUNCHING_BROWSER` com.android.chrome): Play Billing in a TWA, our audio path and Web MIDI are Chrome's; no Chrome = a dialog.
 - Native parts (Java, no Kotlin): `DelegationService` (registers the Digital Goods handler; `billing` 1.2.0 = Play Billing Library
   8.3.0), android-browser-helper's `PaymentActivity`/`PaymentService` (manifest), `ReviewActivity` (Play's in-app review sheet; the
   page opens it with `intent://review#Intent;scheme=headliner;package=org.grooveline.headliner;end`).
