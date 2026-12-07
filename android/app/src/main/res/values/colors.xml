@@ -1,5 +1,5 @@
 <resources>
-    <!-- The web game's --night background and the icon's corner colour. -->
+    <!-- The web game background (CSS var night) and the icon corner colour. -->
     <color name="night">#070910</color>
     <color name="splash">#1B162A</color>
 </resources>
