@@ -62,8 +62,20 @@ final class Game: ObservableObject {
     @Published private(set) var cuts = 0
     /// Bumped when a night is played again straight away, so its booth is built fresh.
     @Published private(set) var attempt = 0
-    /// Set after a strong night so the chapter screen can offer the native App Store review prompt once per version.
+    /// Set after a milestone night so the chapter screen can offer the native App Store review prompt.
     @Published private(set) var pendingReview = false
+    /// Peak-joy career nights eligible for the native rating sheet (spaced >= 24h apart, max 3/version;
+    /// iOS automatically suppresses the sheet if the player already rated).
+    private static let reviewMilestones: Set<String> = [
+        Nights.firstParty.id,
+        Nights.garageParty.id,
+        Nights.saturdayShift.id,
+        Nights.caveWarmUp.id,
+        Nights.meridian.id,
+    ]
+    private static let reviewCooldownSeconds: TimeInterval = 24 * 3600
+    private static let reviewMaxPromptsPerVersion = 3
+    private var pendingReviewMilestone: String?
 
     /// The studio cut a dubplate: its pattern is kept with the progress.
     func cut(_ pattern: DrumPattern) {
@@ -165,11 +177,21 @@ final class Game: ObservableObject {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
     }
 
-    /// Consumes a queued App Store review request and marks this version as asked.
+    /// Consumes a queued App Store review request and records the milestone + cooldown timestamp.
     func consumeReviewRequest() -> Bool {
         guard pendingReview else { return false }
         pendingReview = false
-        UserDefaults.standard.set(shortVersion, forKey: "lastReviewedVersion")
+        let defaults = UserDefaults.standard
+        if let milestone = pendingReviewMilestone {
+            var asked = Set(defaults.stringArray(forKey: "reviewedMilestones") ?? [])
+            asked.insert(milestone)
+            defaults.set(Array(asked), forKey: "reviewedMilestones")
+            pendingReviewMilestone = nil
+        }
+        defaults.set(Date().timeIntervalSince1970, forKey: "lastReviewPromptAt")
+        let countKey = "reviewPromptCount.\(shortVersion)"
+        defaults.set(defaults.integer(forKey: countKey) + 1, forKey: countKey)
+        defaults.set(shortVersion, forKey: "lastReviewedVersion")
         return true
     }
 
@@ -232,12 +254,20 @@ final class Game: ObservableObject {
             progress.stars[id] = stars
             progress.save()
         }
-        // Offer the native App Store rating sheet once per version after a 2+ star night
-        // (never in screenshot runs, demo mode, or dev-unlocked test runs).
-        if stars >= 2, Nights.find(id) != nil,
-           !demo, !unlockAll, UserDefaults.standard.string(forKey: "screen") == nil,
-           UserDefaults.standard.string(forKey: "lastReviewedVersion") != shortVersion {
-            pendingReview = true
+        // Offer the native App Store rating sheet at career milestone nights (2+ stars), spaced >= 24h apart
+        // and capped at 3 prompts per version so players who tapped "Not Now" in Ch 1 get asked again at later
+        // peaks (Ch 2, Ch 3 after unlocking, Ch 6, Ch 12). Apple suppresses it automatically if already rated.
+        if stars >= 2, Self.reviewMilestones.contains(id),
+           !demo, !unlockAll, UserDefaults.standard.string(forKey: "screen") == nil {
+            let defaults = UserDefaults.standard
+            let asked = Set(defaults.stringArray(forKey: "reviewedMilestones") ?? [])
+            let lastAt = defaults.double(forKey: "lastReviewPromptAt")
+            let count = defaults.integer(forKey: "reviewPromptCount.\(shortVersion)")
+            let cooledDown = lastAt == 0 || (Date().timeIntervalSince1970 - lastAt) >= Self.reviewCooldownSeconds
+            if !asked.contains(id), cooledDown, count < Self.reviewMaxPromptsPerVersion {
+                pendingReviewMilestone = id
+                pendingReview = true
+            }
         }
     }
 

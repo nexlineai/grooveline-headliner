@@ -300,6 +300,7 @@ struct ChapterView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var pack: CareerPack
     @Environment(\.requestReview) private var requestReview
+    @State private var showRedeemCode = false
     let chapter: Chapter
 
     /// A paid chapter without the purchase: its steps are shown but locked, with the offer.
@@ -435,6 +436,11 @@ struct ChapterView: View {
         .task { if paywalled { await store.loadProduct() } }
         .onAppear { maybeAskReview() }
         .onChange(of: game.pendingReview) { _, _ in maybeAskReview() }
+        .offerCodeRedemption(isPresented: $showRedeemCode) { result in
+            if case .success = result {
+                Task { await store.refreshEntitlements() }
+            }
+        }
     }
 
     private func maybeAskReview() {
@@ -513,13 +519,27 @@ struct ChapterView: View {
                     }
                     .disabled(store.busy)
                 }
-                Button { Task { await store.restore() } } label: {
-                    Text("RESTORE PURCHASE")
-                        .font(.system(size: 11, weight: .heavy))
-                        .tracking(2)
-                        .foregroundStyle(.white.opacity(0.8))
+                HStack(spacing: 14) {
+                    Button { Task { await store.restore() } } label: {
+                        Text("RESTORE PURCHASE")
+                            .font(.system(size: 11, weight: .heavy))
+                            .tracking(1.5)
+                            .lineLimit(1)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                    .disabled(store.busy)
+                    Text("·")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.35))
+                    Button { showRedeemCode = true } label: {
+                        Text("REDEEM CODE")
+                            .font(.system(size: 11, weight: .heavy))
+                            .tracking(1.5)
+                            .lineLimit(1)
+                            .foregroundStyle(GroovelineLogo.teal.opacity(0.9))
+                    }
+                    .disabled(store.busy)
                 }
-                .disabled(store.busy)
             } else {
                 switch pack.state {
                 case .downloading:
@@ -628,13 +648,27 @@ struct ChapterView: View {
             } else {
                 ProgressView().tint(.white)
             }
-            Button { Task { await store.restore() } } label: {
-                Text("RESTORE PURCHASE")
-                    .font(.system(size: 11, weight: .heavy))
-                    .tracking(2)
-                    .foregroundStyle(.white.opacity(0.8))
+            HStack(spacing: 14) {
+                Button { Task { await store.restore() } } label: {
+                    Text("RESTORE PURCHASE")
+                        .font(.system(size: 11, weight: .heavy))
+                        .tracking(1.5)
+                        .lineLimit(1)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .disabled(store.busy)
+                Text("·")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.35))
+                Button { showRedeemCode = true } label: {
+                    Text("REDEEM CODE")
+                        .font(.system(size: 11, weight: .heavy))
+                        .tracking(1.5)
+                        .lineLimit(1)
+                        .foregroundStyle(GroovelineLogo.teal.opacity(0.9))
+                }
+                .disabled(store.busy)
             }
-            .disabled(store.busy)
             if let message = store.message {
                 Text(message)
                     .font(.system(size: 11, weight: .medium))
