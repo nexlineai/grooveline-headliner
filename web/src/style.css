@@ -386,6 +386,20 @@ body.in-app #title-store, body.in-app #title-home, body.in-app #title-account, b
 body.in-app #start .hint:empty { display: none; }
 .unlock-card .status { color: var(--orange); font-size: 13px; }
 .unlock-card .primary:disabled, .unlock-card .quiet:disabled { opacity: 0.45; cursor: default; }
+/* A phone held sideways in the app (360-440 px high): both columns side by side and the offer within the screen. Scoped to the app
+   so the web's look is unchanged. */
+@media (max-height: 440px) {
+  body.in-app .chapter-body { padding: 40px 24px 12px; gap: 12px 28px; flex-wrap: nowrap; }
+  body.in-app .chapter-left { width: min(290px, 44vw); gap: 4px; }
+  body.in-app .chapter-left h1 { font-size: 21px; }
+  body.in-app .chapter-left .line { display: none; }
+  body.in-app .chapter-left .primary { padding: 9px 28px; margin-top: 2px; font-size: 14px; }
+  body.in-app .chapter-steps { width: min(400px, 52vw); }
+  body.in-app .chapter-steps .step { padding: 6px 12px; }
+  body.in-app .unlock-card { gap: 4px; margin-top: 2px; }
+  body.in-app .unlock-card > p:first-child { font-size: 12px; line-height: 1.3; }
+  body.in-app .unlock-card .status { font-size: 12px; }
+}
 #account { z-index: 9; top: 8vh; width: min(460px, 92vw); }
 #account-body p { color: var(--ink); font-size: 15px; line-height: 1.4; }
 #account-body .ok { color: var(--teal); font-weight: 700; }
