@@ -31,7 +31,15 @@ jobs:
         with:
           gradle-version: '9.9.3'
       - name: Debug APK
-        run: gradle --no-daemon -p android assembleDebug
+        # Job logs need a token to read; annotations are public, so the error goes there too.
+        run: |
+          set -o pipefail
+          if ! gradle --no-daemon -p android assembleDebug 2>&1 | tee gradle.log; then
+            msg=$(grep -E -A25 "What went wrong|^e: |error:|ERROR:" gradle.log | head -80)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/'%0D'}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=gradle::${msg:-no error lines found, see the log}"
+            exit 1
+          fi
       - name: Signing certificate (debug key, changes every run)
         run: |
           apk=$(ls android/app/build/outputs/apk/debug/*.apk)
