@@ -855,6 +855,9 @@ final class NightRunner: ObservableObject {
         // A small room only gets so wild.
         let cap = [0.24, 0.48, 0.75, 1.0][min(3, max(0, info.maxMood))]
         energy = min(cap, max(0, energy + rate * dt))
+        // Store screenshots only: `-shotEnergy 0.68` holds the crowd at that level (CI has nobody mixing).
+        let shotEnergy = UserDefaults.standard.double(forKey: "shotEnergy")
+        if shotEnergy > 0 { energy = min(cap, shotEnergy) }
         energySum += energy * dt
 
         // The mood follows the energy, with a little slack so it does not flicker at an edge.
