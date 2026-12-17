@@ -1,0 +1,45 @@
+# Gameplay clips (screen recordings) on a Pro Max iPhone simulator, started by pushing a `preview-clips-*` tag
+# (no token needed: `git tag preview-clips-N && git push origin preview-clips-N`). The videos go to the
+# `preview-clips` branch. No secrets anywhere in this workflow. Never use pull_request_target.
+name: preview-clips
+
+on:
+  push:
+    tags: ['preview-clips-*']
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - name: Generate the Xcode project (full bundle for offline store screenshots)
+        run: brew install xcodegen && BUNDLE_ALL_CONTENT=1 scripts/gen-project.sh
+      - name: Preview clips
+        run: scripts/ci-preview-clips.sh
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+      - name: push the videos to the preview-clips branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/clips
+          echo "run ${{ github.run_number }}, commit ${{ github.sha }}" > README.txt
+          git init -q -b preview-clips
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "preview clips: run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" preview-clips
+      - name: Log tails
+        if: failure()
+        run: |
+          for f in build/*.log; do
+            [ -f "$f" ] || continue
+            tail -n 4 "$f" | sed -e 's/%/%25/g' -e "s#^#::error title=$(basename "$f")::#"
+          done
