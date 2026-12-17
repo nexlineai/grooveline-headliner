@@ -49,11 +49,17 @@ clip() { # name, launch arguments... (a few seconds of load, then 9 s recorded)
   local name=$1; shift
   xcrun simctl launch "$udid" "$bundle" -unlockAll 1 "$@"
   sleep 6
-  xcrun simctl io "$udid" recordVideo --codec h264 --force "build/clips/$name.mp4" &
-  local rec=$!
-  sleep 9
-  kill -INT "$rec" || true
-  wait "$rec" || true
+  # Python stops the recorder with SIGINT: a background job of a non-interactive bash ignores `kill -INT` (run 1 hung on it).
+  python3 - "$udid" "build/clips/$name.mp4" <<'PY'
+import signal, subprocess, sys, time
+p = subprocess.Popen(["xcrun", "simctl", "io", sys.argv[1], "recordVideo", "--codec", "h264", "--force", sys.argv[2]])
+time.sleep(9)
+p.send_signal(signal.SIGINT)
+try:
+    p.wait(timeout=30)
+except subprocess.TimeoutExpired:
+    p.kill()
+PY
   xcrun simctl terminate "$udid" "$bundle" || true
   ls -la "build/clips/$name.mp4"
 }
