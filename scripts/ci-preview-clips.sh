@@ -4,7 +4,7 @@
 # Run `xcodegen generate` first. Started by .github/workflows/store-shots.yml (a `store-shots-*` tag).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p build/clips
+mkdir -p build/clips; : > build/clips/log.txt
 bundle=org.grooveline.headliner
 dd=build/dd-clips
 
@@ -45,23 +45,27 @@ xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 
-clip() { # name, launch arguments... (a few seconds of load, then 9 s recorded)
+clip() { # name, launch arguments... (a few seconds of load, then 9 s recorded). Never fails the run: a log goes next to the clips.
   local name=$1; shift
-  xcrun simctl launch "$udid" "$bundle" -unlockAll 1 "$@"
+  set +e
+  xcrun simctl launch "$udid" "$bundle" -unlockAll 1 "$@" >> build/clips/log.txt 2>&1
   sleep 6
   # Python stops the recorder with SIGINT: a background job of a non-interactive bash ignores `kill -INT` (run 1 hung on it).
-  python3 - "$udid" "build/clips/$name.mp4" <<'PY'
+  python3 - "$udid" "build/clips/$name.mp4" >> build/clips/log.txt 2>&1 <<'PY'
 import signal, subprocess, sys, time
 p = subprocess.Popen(["xcrun", "simctl", "io", sys.argv[1], "recordVideo", "--codec", "h264", "--force", sys.argv[2]])
 time.sleep(9)
 p.send_signal(signal.SIGINT)
 try:
-    p.wait(timeout=30)
+    p.wait(timeout=40)
 except subprocess.TimeoutExpired:
     p.kill()
+print("recorder exit", p.returncode)
 PY
-  xcrun simctl terminate "$udid" "$bundle" || true
-  ls -la "build/clips/$name.mp4"
+  xcrun simctl terminate "$udid" "$bundle" >> build/clips/log.txt 2>&1
+  { echo "== $name"; ls -la "build/clips/$name.mp4"; } >> build/clips/log.txt 2>&1
+  [ -s "build/clips/$name.mp4" ] || echo "::warning title=clip::$name.mp4 missing or empty"
+  set -e
 }
 
 # Warm-up: the first launch on a fresh simulator is slow and starts in portrait.
