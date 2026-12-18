@@ -1,0 +1,81 @@
+== boat
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 5565
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/boat.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  59187760 Dec 18 20:14 build/clips/boat.mp4
+== berlin
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 6728
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/berlin.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  57394634 Dec 18 20:15 build/clips/berlin.mp4
+== cavepeak
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 8099
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/cavepeak.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  61643029 Dec 18 20:16 build/clips/cavepeak.mp4
+== meridian
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 9210
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/meridian.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  68137846 Dec 18 20:17 build/clips/meridian.mp4
+== tent
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 10127
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/tent.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  43717919 Dec 18 20:17 build/clips/tent.mp4
+== forest
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 10683
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/forest.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  43552783 Dec 18 20:18 build/clips/forest.mp4
+== festival
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 11233
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/festival.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  57726396 Dec 18 20:18 build/clips/festival.mp4
+== ibiza
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 12074
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/ibiza.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  57841397 Dec 18 20:18 build/clips/ibiza.mp4
+== field
+Note: No display specified. Defaulting to display: 0792AE40-5029-4609-AED9-A79CFECB4BD0 (screenID: 1, name: LCD)
+Recording started
+org.grooveline.headliner: 12764
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/grooveline-headliner/grooveline-headliner/build/clips/field.mp4
+recorder exit 0 attempt 1
+-rw-r--r--@ 1 runner  staff  57343913 Dec 18 20:19 build/clips/field.mp4
