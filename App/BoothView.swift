@@ -131,7 +131,10 @@ struct BoothView: View {
                     runner = coach
                 }
                 if let id = nightID, let info = Nights.find(id) {
-                    let party = NightRunner(info: info, length: UserDefaults.standard.bool(forKey: "demo") ? 20 : info.length)
+                    // `-demo 1` plays a 20 s night (screenshots). Store clips add `-shotFullNight 1`: the night's own
+                    // length, so its requests, remarks and mishaps come minutes later, never on camera.
+                    let short = UserDefaults.standard.bool(forKey: "demo") && !UserDefaults.standard.bool(forKey: "shotFullNight")
+                    let party = NightRunner(info: info, length: short ? 20 : info.length)
                     made.night = party
                     made.nightInfo = info
                     nightRunner = party

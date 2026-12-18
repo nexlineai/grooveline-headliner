@@ -1077,6 +1077,7 @@ final class BoothScene: SKScene {
         let dt = lastTime > 0 ? min(0.05, max(0.001, currentTime - lastTime)) : 1.0 / 60
         lastTime = currentTime
         if game.demo && !demoStarted && lesson == nil { startDemo() }
+        if demoStarted { shotMix(dt) }
         moveHands(dt)
         runSync()
         drivePartner(at: currentTime)
@@ -1176,6 +1177,20 @@ final class BoothScene: SKScene {
         decks[1].seek(to: decks[1].duration * 0.12)
         decks[0].motorOn = true
         decks[1].motorOn = true
+    }
+
+    /// Store clips only (`-shotMix 3`): a blend with no hands, so the App Preview shows a real mix.
+    /// That many seconds after the demo starts the right channel comes up (2 s), both records play
+    /// together (4.5 s), then the left one goes down (2 s); the night judges it like any other blend.
+    private var shotClock = 0.0
+    private func shotMix(_ dt: Double) {
+        let start = UserDefaults.standard.double(forKey: "shotMix")
+        guard start > 0 else { return }
+        shotClock += dt
+        let t = shotClock - start
+        guard t >= 0 && t <= 9.5 else { return }
+        setPartnerFader(0.85 * min(1, t / 2), on: 1)
+        setPartnerFader(0.85 * (1 - min(1, max(0, (t - 6.5) / 2))), on: 0)
     }
 
     private func moveHands(_ dt: Double) {

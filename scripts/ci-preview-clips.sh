@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Real gameplay clips for the App Preview: the app in the iOS Simulator, screen recorded per night (no audio: the simulator records none).
-# the "iPhone with Dynamic Island (large)" set), JPEG without alpha, into build/clips/.
-# Run `xcodegen generate` first. Started by .github/workflows/store-shots.yml (a `store-shots-*` tag).
+# Into build/clips/ with log.txt. Run `xcodegen generate` first. Started by .github/workflows/preview-clips.yml
+# (a `preview-clips-*` tag). The launch arguments it uses (-shotFullNight, -shotLiftAt, -shotMix) do nothing without it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/clips; : > build/clips/log.txt
@@ -45,25 +45,47 @@ xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 
-clip() { # name, launch arguments... (a few seconds of load, then 9 s recorded). Never fails the run: a log goes next to the clips.
-  local name=$1; shift
+clip() { # name, seconds to record, launch arguments... Never fails the run: a log goes next to the clips.
+  local name=$1 secs=$2; shift 2
   set +e
-  xcrun simctl launch "$udid" "$bundle" -unlockAll 1 "$@" >> build/clips/log.txt 2>&1
-  sleep 6
-  # Python stops the recorder with SIGINT: a background job of a non-interactive bash ignores `kill -INT` (run 1 hung on it).
-  python3 - "$udid" "build/clips/$name.mp4" >> build/clips/log.txt 2>&1 <<'PY'
-import signal, subprocess, sys, time
-p = subprocess.Popen(["xcrun", "simctl", "io", sys.argv[1], "recordVideo", "--codec", "h264", "--force", sys.argv[2]])
-time.sleep(9)
-p.send_signal(signal.SIGINT)
-try:
-    p.wait(timeout=40)
-except subprocess.TimeoutExpired:
-    p.kill()
-print("recorder exit", p.returncode)
+  echo "== $name" >> build/clips/log.txt
+  # The recorder starts FIRST and the app is launched only once it says "Recording started" (run 3 lost
+  # three clips: a SIGINT that comes before that kills it, exit -2). Python stops it with SIGINT (a
+  # background job of a non-interactive bash ignores `kill -INT`: run 1 hung on it). One retry.
+  python3 - "$udid" "build/clips/$name.mp4" "$secs" "$bundle" -unlockAll 1 "$@" >> build/clips/log.txt 2>&1 <<'PY'
+import signal, subprocess, sys, threading, time
+udid, out, secs, bundle, args = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4], sys.argv[5:]
+for attempt in (1, 2):
+    subprocess.run(["xcrun", "simctl", "terminate", udid, bundle], capture_output=True)
+    p = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec", "h264", "--force", out],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    started = threading.Event()
+    def pump():
+        for line in p.stdout:
+            print(line.rstrip(), flush=True)
+            if "Recording started" in line:
+                started.set()
+    reader = threading.Thread(target=pump, daemon=True)
+    reader.start()
+    if not started.wait(45):
+        print("recorder never started, attempt", attempt, flush=True)
+        p.kill(); p.wait()
+        continue
+    launched = time.time()
+    subprocess.run(["xcrun", "simctl", "launch", udid, bundle] + args)
+    time.sleep(secs)
+    p.send_signal(signal.SIGINT)
+    try:
+        p.wait(timeout=90)
+    except subprocess.TimeoutExpired:
+        p.kill(); p.wait()
+    reader.join(5)
+    subprocess.run(["xcrun", "simctl", "terminate", udid, bundle], capture_output=True)
+    print("recorder exit", p.returncode, "attempt", attempt, flush=True)
+    if p.returncode == 0:
+        break
 PY
-  xcrun simctl terminate "$udid" "$bundle" >> build/clips/log.txt 2>&1
-  { echo "== $name"; ls -la "build/clips/$name.mp4"; } >> build/clips/log.txt 2>&1
+  ls -la "build/clips/$name.mp4" >> build/clips/log.txt 2>&1
   [ -s "build/clips/$name.mp4" ] || echo "::warning title=clip::$name.mp4 missing or empty"
   set -e
 }
@@ -73,14 +95,21 @@ xcrun simctl launch "$udid" "$bundle" -unlockAll 1 -screen booth
 sleep 8
 xcrun simctl terminate "$udid" "$bundle" || true
 
-E=0.9
-clip berlin   -screen night -night berlin-night -demo 1 -shotEnergy $E
-clip ibiza    -screen night -night ibiza-night -demo 1 -shotEnergy $E
-clip boat     -screen night -night boat-party -demo 1 -shotEnergy $E
-clip festival -screen night -night sunset-slot -demo 1 -shotEnergy $E
-clip forest   -screen night -night forest-stage -demo 1 -shotEnergy $E
-clip tent     -screen night -night tent-rain -demo 1 -shotEnergy $E
-clip cavepeak -screen night -night friday-cave -demo 1 -shotEnergy $E
-clip meridian -screen night -night meridian -demo 1 -shotEnergy $E
-clip field    -screen night -night three-pm -demo 1 -shotEnergy $E
-clip garage   -screen night -night garage-party -demo 1 -shotEnergy $E
+# Every clip: the night at its full length (-shotFullNight: no request, remark or mishap in the first
+# minute), both records turning (-demo). Three kinds:
+#   lift: the room dances, then goes nuts at second 9 and Tó says the venue's "nuts" line;
+#   mix:  a hands-free blend from second 3 (BoothScene.shotMix) and Tó's "clean" line after it;
+#   room: the crowd at its peak, no line (the start line is over after ~4 s).
+N="-screen night -demo 1 -shotFullNight 1"
+LIFT="-shotEnergy 0.9 -shotLiftAt 9"
+MIX="-shotEnergy 0.9 -shotMix 3"
+ROOM="-shotEnergy 0.9"
+clip boat      16 $N -night boat-party   $LIFT
+clip berlin    16 $N -night berlin-night $LIFT
+clip cavepeak  18 $N -night friday-cave  $MIX
+clip meridian  18 $N -night meridian     $MIX
+clip tent      12 $N -night tent-rain    $ROOM
+clip forest    12 $N -night forest-stage $ROOM
+clip festival  12 $N -night sunset-slot  $ROOM
+clip ibiza     16 $N -night ibiza-night  $LIFT
+clip field     16 $N -night three-pm     $LIFT

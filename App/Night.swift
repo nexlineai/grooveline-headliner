@@ -856,8 +856,11 @@ final class NightRunner: ObservableObject {
         let cap = [0.24, 0.48, 0.75, 1.0][min(3, max(0, info.maxMood))]
         energy = min(cap, max(0, energy + rate * dt))
         // Store screenshots only: `-shotEnergy 0.68` holds the crowd at that level (CI has nobody mixing).
+        // Store clips: with `-shotLiftAt 9` the room dances (0.7) until that second of the night and goes
+        // nuts after it, so Tó's own "nuts" line comes on camera (the start line's quiet is over by then).
         let shotEnergy = UserDefaults.standard.double(forKey: "shotEnergy")
-        if shotEnergy > 0 { energy = min(cap, shotEnergy) }
+        let shotLiftAt = UserDefaults.standard.double(forKey: "shotLiftAt")
+        if shotEnergy > 0 { energy = min(cap, shotLiftAt > 0 && elapsed < shotLiftAt ? min(shotEnergy, 0.7) : shotEnergy) }
         energySum += energy * dt
 
         // The mood follows the energy, with a little slack so it does not flicker at an edge.
