@@ -1,0 +1,7 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-18 20:19:09.706 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-18 20:19:09.858 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-18 20:19:10.050 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] loaded saturday-job: 173.134762 s, first beat at 0.045351 ms
+2026-12-18 20:19:10.202 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] loaded low-tide: 170.342585 s, first beat at 0.022676 ms
+2026-12-18 20:19:10.969 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] loaded varanda: 157.397052 s, first beat at 0.090703 ms
+2026-12-18 20:19:11.127 I  GroovelineHeadliner[15233:c0c3] [org.grooveline.headliner:game] loaded dubplate: 156.117574 s, first beat at 0.068027 ms
