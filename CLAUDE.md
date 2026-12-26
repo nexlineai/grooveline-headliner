@@ -39,6 +39,9 @@ Design, story, decisions and the build log are in the vault:
 - iOS 26.0, iPhone only, landscape only, Swift 5 language mode.
 - Launch arguments for screenshots: `-screen booth`, `-demo 1`, `-screen lesson`, `-screen story -scene <id>`. Add one per new screen and a
   `shot` line in `scripts/ci-shots.sh`.
+- **Rating sheet (26 Dec):** `requestReview` does nothing in TestFlight builds (Apple's rule), so it cannot be tested there. Debug-only
+  `-reviewTest <night id> -unlockAll 0` (no `-screen`) runs the real gate in `Game.record` and opens the chapter screen; shots
+  `review-ask` (sheet up) and `review-cooldown` (no sheet, 24 h rule) prove it in the simulator. Keep them last in `ci-shots.sh`.
 
 ## Architecture
 - `Packages/HeadlinerKit/HeadlinerCore` (pure Swift, unit-tested on the CI host): `BeatGrid`,

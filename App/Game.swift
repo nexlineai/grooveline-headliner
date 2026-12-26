@@ -166,6 +166,16 @@ final class Game: ObservableObject {
             screen = .chapter(max(1, defaults.integer(forKey: "chapter")))
         default: break
         }
+        #if DEBUG
+        // The screenshot run proves the rating sheet (TestFlight never shows it): `-reviewTest <night id>`
+        // with `-unlockAll 0` and no `-screen` records a 3-star night through the real gate in `record`,
+        // then opens that night's chapter screen, which asks. Debug builds only.
+        if let night = defaults.string(forKey: "reviewTest") {
+            record(3, for: night)
+            gameLog.info("reviewTest \(night, privacy: .public): pending \(self.pendingReview, privacy: .public)")
+            screen = .chapter(Nights.find(night)?.chapter ?? 1)
+        }
+        #endif
         updateMenuMusic()
     }
 

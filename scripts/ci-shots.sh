@@ -167,6 +167,12 @@ shot story-nuno 5 -screen story -scene cold-open
 shot story-lia 4 -screen story -scene white-label
 shot story-dani 3 -screen story -scene dani
 shot story-mira 3 -screen story -scene mira-lights
+# The App Store rating sheet (Debug-only -reviewTest; TestFlight builds never show it, a debug build always
+# does). Kept LAST: these go through the real gate and save stars and the prompt bookkeeping in the simulator.
+# review-ask: the first milestone night must bring the sheet up. review-cooldown: a second milestone
+# straight after must NOT (24 h between prompts).
+shot review-ask 8 -reviewTest first-party -unlockAll 0
+shot review-cooldown 8 -reviewTest garage-party -unlockAll 0
 
 # What the app logged (audio engine, track loading), for reading next to the pictures.
 xcrun simctl spawn "$udid" log show --last 3m --style compact --info --debug \
