@@ -60,34 +60,34 @@ struct StudioGrid: View {
             let playing = deck.motorOn && deck.rate > 0.5 && (deck.info?.id == "studio" || deck.info?.id == "your-dubplate")
             let beat = deck.beat
             let now = playing ? Int((beat * 4).rounded(.down)) % DrumPattern.steps : -1
-            HStack(alignment: .center, spacing: 8) {
-                VStack(spacing: 4) {
+            HStack(alignment: .center, spacing: pt(8)) {
+                VStack(spacing: pt(4)) {
                     tab("DRUMS", 0)
                     tab("SYNTH", 1)
                     if cutter { cutButton }
                 }
-                VStack(spacing: 4) {
+                VStack(spacing: pt(4)) {
                     ForEach(pages[min(1, max(0, page))], id: \.self) { row in
-                        HStack(spacing: 3) {
+                        HStack(spacing: pt(3)) {
                             Text(DrumPattern.voices[row])
-                                .font(.system(size: 10, weight: .heavy))
-                                .tracking(1.5)
+                                .font(.system(size: pt(10), weight: .heavy))
+                                .tracking(pt(1.5))
                                 .foregroundStyle(tints[row])
                                 .lineLimit(1)
                                 .fixedSize()
-                                .frame(width: 50, alignment: .leading)
+                                .frame(width: pt(50), alignment: .leading)
                             ForEach(0..<DrumPattern.steps, id: \.self) { step in
                                 cell(row: row, step: step, now: now)
-                                    .padding(.leading, step > 0 && step % 4 == 0 ? 5 : 0)
+                                    .padding(.leading, step > 0 && step % 4 == 0 ? pt(5) : 0)
                             }
                         }
                     }
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 14).fill(.black.opacity(0.72)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.12), lineWidth: 1))
+            .padding(.horizontal, pt(12))
+            .padding(.vertical, pt(8))
+            .background(RoundedRectangle(cornerRadius: pt(14)).fill(.black.opacity(0.72)))
+            .overlay(RoundedRectangle(cornerRadius: pt(14)).stroke(.white.opacity(0.12), lineWidth: 1))
         }
     }
 
@@ -98,11 +98,11 @@ struct StudioGrid: View {
             pattern.rows[row][step].toggle()
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
-            RoundedRectangle(cornerRadius: 5)
+            RoundedRectangle(cornerRadius: pt(5))
                 .fill(on ? tints[row] : Color.white.opacity(beatStart ? 0.16 : 0.08))
-                .overlay(RoundedRectangle(cornerRadius: 5)
+                .overlay(RoundedRectangle(cornerRadius: pt(5))
                     .stroke(step == now ? Color.white : Color.white.opacity(0.15), lineWidth: step == now ? 2 : 1))
-                .frame(width: 28, height: 26)
+                .frame(width: pt(28), height: pt(26))
         }
         .buttonStyle(.plain)
     }
@@ -110,11 +110,11 @@ struct StudioGrid: View {
     private var cutButton: some View {
         Button(action: onCut) {
             Text("CUT")
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(1.5)
+                .font(.system(size: pt(10), weight: .heavy))
+                .tracking(pt(1.5))
                 .foregroundStyle(.black)
-                .frame(width: 58, height: 26)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(Palette.orange)))
+                .frame(width: pt(58), height: pt(26))
+                .background(RoundedRectangle(cornerRadius: pt(8)).fill(Color(Palette.orange)))
         }
         .buttonStyle(.plain)
     }
@@ -125,11 +125,11 @@ struct StudioGrid: View {
             page = index
         } label: {
             Text(title)
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(1.5)
+                .font(.system(size: pt(10), weight: .heavy))
+                .tracking(pt(1.5))
                 .foregroundStyle(on ? Color.black : Color.white.opacity(0.85))
-                .frame(width: 58, height: cutter ? 26 : 39)
-                .background(RoundedRectangle(cornerRadius: 8).fill(on ? GroovelineLogo.teal : Color.white.opacity(0.08)))
+                .frame(width: pt(58), height: pt(cutter ? 26 : 39))
+                .background(RoundedRectangle(cornerRadius: pt(8)).fill(on ? GroovelineLogo.teal : Color.white.opacity(0.08)))
         }
         .buttonStyle(.plain)
     }

@@ -30,10 +30,6 @@ App/Art/room-ibiza-dancing.mp4
 App/Art/room-ibiza-nodding.mp4
 App/Art/room-ibiza-nuts.mp4
 App/Art/room-ibiza.jpg
-App/Art/room-meridian-dancing.mp4
-App/Art/room-meridian-nodding.mp4
-App/Art/room-meridian-nuts.mp4
-App/Art/room-meridian.jpg
 App/Art/room-pub-nodding.mp4
 App/Art/room-pub-waiting.mp4
 App/Art/room-pub.jpg

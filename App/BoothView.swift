@@ -23,11 +23,18 @@ struct BoothView: View {
                     SpriteView(scene: scene, preferredFramesPerSecond: 120)
                         .ignoresSafeArea()
                 }
-                // The gear takes the lower 58 % of the whole screen; the room is what is left above.
-                let roomHeight = (geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom) * 0.42 - geo.safeAreaInsets.top
+                // The room is what the gear leaves free above it, from the top of the safe area.
+                let safe = geo.safeAreaInsets
+                let full = CGSize(width: geo.size.width + safe.leading + safe.trailing, height: geo.size.height + safe.top + safe.bottom)
+                let roomHeight = full.height - safe.top
+                    - BoothLayout(size: full, leading: safe.leading, trailing: safe.trailing, bottom: safe.bottom).gearTop
                 if let runner {
                     // In the studio the step grid takes the room; the coach is heard, not shown.
                     LessonOverlay(runner: runner, roomHeight: roomHeight, showWords: !studio) {
+                        if runner.lesson.id == Opening.id {
+                            game.openingPlayed()
+                            return
+                        }
                         if let stars = runner.stars { game.record(stars, for: runner.lesson.id) }
                         game.closeBooth()
                     }
@@ -57,14 +64,14 @@ struct BoothView: View {
                     game.closeBooth(leaving: true)
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: pt(15), weight: .bold))
                         .foregroundStyle(.white.opacity(0.85))
-                        .frame(width: 34, height: 34)
+                        .frame(width: pt(34), height: pt(34))
                         .background(Circle().fill(.black.opacity(0.45)))
                 }
-                .padding(.top, 8)
+                .padding(.top, pt(8))
                 // Top right: headphones, and the crate (free play, nights, lessons that use it).
-                HStack(spacing: 8) {
+                HStack(spacing: pt(8)) {
                     pill("headphones", ["PHONES", "SPLIT", "SOUND CARD"][min(2, max(0, game.phonesMode))], lit: game.phonesMode != 0) { phonesOpen = true }
                     if inStudio {
                         if let runner {
@@ -81,7 +88,7 @@ struct BoothView: View {
                         }
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, pt(8))
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 if phonesOpen {
                     PhonesView { phonesOpen = false }
@@ -234,16 +241,16 @@ struct BoothView: View {
 
     private func pill(_ symbol: String, _ title: String, lit: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: pt(6)) {
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: pt(12), weight: .bold))
                 Text(title)
-                    .font(.system(size: 11, weight: .heavy))
-                    .tracking(2)
+                    .font(.system(size: pt(11), weight: .heavy))
+                    .tracking(pt(2))
             }
             .foregroundStyle(lit ? Color.black : Color.white.opacity(0.9))
-            .padding(.horizontal, 12)
-            .frame(height: 34)
+            .padding(.horizontal, pt(12))
+            .frame(height: pt(34))
             .background(Capsule().fill(lit ? GroovelineLogo.teal : Color.black.opacity(0.5)))
             .overlay(Capsule().stroke(.white.opacity(lit ? 0 : 0.25), lineWidth: 1))
         }
@@ -262,19 +269,19 @@ struct CratePill: View {
     var body: some View {
         let pointed = runner.target == target
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: pt(6)) {
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: pt(12), weight: .bold))
                 Text(title)
-                    .font(.system(size: 11, weight: .heavy))
-                    .tracking(2)
+                    .font(.system(size: pt(11), weight: .heavy))
+                    .tracking(pt(2))
             }
             .foregroundStyle(.white.opacity(0.9))
-            .padding(.horizontal, 12)
-            .frame(height: 34)
+            .padding(.horizontal, pt(12))
+            .frame(height: pt(34))
             .background(Capsule().fill(Color.black.opacity(0.5)))
             .overlay(Capsule().stroke(pointed ? Color(Palette.orange) : Color.white.opacity(0.25), lineWidth: pointed ? 2.5 : 1))
-            .shadow(color: pointed ? Color(Palette.orange).opacity(glow ? 0.9 : 0.2) : .clear, radius: 8)
+            .shadow(color: pointed ? Color(Palette.orange).opacity(glow ? 0.9 : 0.2) : .clear, radius: pt(8))
         }
         .onAppear {
             withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { glow = true }

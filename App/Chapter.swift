@@ -321,16 +321,16 @@ struct ChapterView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            HStack(alignment: .center, spacing: 22) {
-                VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: pt(22)) {
+                VStack(alignment: .leading, spacing: pt(8)) {
                     Text("CHAPTER \(chapter.number)")
-                        .font(.system(size: 12, weight: .heavy))
-                        .tracking(5)
+                        .font(.system(size: pt(12), weight: .heavy))
+                        .tracking(pt(5))
                         .foregroundStyle(GroovelineLogo.teal)
                         .fixedSize()
                     // The other chapters on their own line, so twelve still fit; the ones not reached
                     // yet show a lock and do nothing.
-                    HStack(spacing: 4) {
+                    HStack(spacing: pt(4)) {
                         ForEach(Chapters.all.filter { $0.number != chapter.number }, id: \.number) { other in
                             let reachedByOrder = Chapters.reached(other.number, game.progress)
                             // Reached but not bought: shows a lock, opens the chapter's offer.
@@ -340,13 +340,13 @@ struct ChapterView: View {
                             } label: {
                                 Group {
                                     if open {
-                                        Text("\(other.number)").font(.system(size: 10, weight: .heavy))
+                                        Text("\(other.number)").font(.system(size: pt(10), weight: .heavy))
                                     } else {
-                                        Image(systemName: "lock.fill").font(.system(size: 8, weight: .bold))
+                                        Image(systemName: "lock.fill").font(.system(size: pt(8), weight: .bold))
                                     }
                                 }
                                 .foregroundStyle(.white.opacity(open ? 0.8 : 0.3))
-                                .frame(width: 21, height: 21)
+                                .frame(width: pt(21), height: pt(21))
                                 .background(Circle().stroke(.white.opacity(open ? 0.35 : 0.12), lineWidth: 1))
                             }
                             // The offer can be opened from any chapter screen (App Review finds the
@@ -355,22 +355,22 @@ struct ChapterView: View {
                         }
                     }
                     Text(chapter.title)
-                        .font(.custom("Orbitron-Black", size: 34))
-                        .tracking(2)
+                        .font(.custom("Orbitron-Black", size: pt(34)))
+                        .tracking(pt(2))
                         .foregroundStyle(.white)
                         .minimumScaleFactor(0.5)
                         .lineLimit(2)
                     Text(chapter.line)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: pt(14), weight: .medium))
                         .foregroundStyle(.white.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
+                    HStack(spacing: pt(6)) {
                         Image(systemName: "star.fill").foregroundStyle(Color(Palette.orange))
                         Text("\(earned) / \(possible)")
-                            .font(.system(size: 14, weight: .heavy).monospacedDigit())
+                            .font(.system(size: pt(14), weight: .heavy).monospacedDigit())
                             .foregroundStyle(.white)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, pt(2))
                     if paywalled {
                         unlockCard
                     } else if !reached {
@@ -379,56 +379,56 @@ struct ChapterView: View {
                         downloadCard
                     } else if let next = nextChapter {
                         // Chapter finished: on to the next one (this one can still be played again).
-                        Button { game.screen = .chapter(next) } label: {
+                        Button { game.open(chapter: next) } label: {
                             Text("CHAPTER \(next)  →")
-                                .font(.system(size: 16, weight: .heavy))
-                                .tracking(5)
+                                .font(.system(size: pt(16), weight: .heavy))
+                                .tracking(pt(5))
                                 .foregroundStyle(.black)
-                                .padding(.horizontal, 36)
-                                .padding(.vertical, 12)
+                                .padding(.horizontal, pt(36))
+                                .padding(.vertical, pt(12))
                                 .background(Capsule().fill(GroovelineLogo.teal))
                         }
-                        .padding(.top, 8)
+                        .padding(.top, pt(8))
                         Button(action: playOn) {
                             Text("PLAY IT AGAIN")
-                                .font(.system(size: 11, weight: .heavy))
-                                .tracking(2)
+                                .font(.system(size: pt(11), weight: .heavy))
+                                .tracking(pt(2))
                                 .foregroundStyle(.white.opacity(0.8))
                         }
-                        .padding(.leading, 12)
+                        .padding(.leading, pt(12))
                     } else {
                         Button(action: playOn) {
                             Text(nextIndex == nil ? "PLAY IT AGAIN" : (nextIndex == 0 ? "START" : "CONTINUE"))
-                                .font(.system(size: 16, weight: .heavy))
-                                .tracking(5)
+                                .font(.system(size: pt(16), weight: .heavy))
+                                .tracking(pt(5))
                                 .foregroundStyle(.black)
-                                .padding(.horizontal, 44)
-                                .padding(.vertical, 12)
+                                .padding(.horizontal, pt(44))
+                                .padding(.vertical, pt(12))
                                 .background(Capsule().fill(GroovelineLogo.teal))
                         }
-                        .padding(.top, 8)
+                        .padding(.top, pt(8))
                     }
                 }
-                .frame(maxWidth: 300, alignment: .leading)
-                VStack(spacing: 4) {
+                .frame(maxWidth: pt(300), alignment: .leading)
+                VStack(spacing: pt(4)) {
                     ForEach(Array(chapter.steps.enumerated()), id: \.element.id) { index, step in
                         row(step, index: index)
                     }
                 }
-                .frame(maxWidth: 420)
+                .frame(maxWidth: pt(420))
             }
-            .padding(.horizontal, 30)
+            .padding(.horizontal, pt(30))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             Button {
                 game.screen = .title
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: pt(15), weight: .bold))
                     .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 34, height: 34)
+                    .frame(width: pt(34), height: pt(34))
                     .background(Circle().fill(.black.opacity(0.45)))
             }
-            .padding(.top, 8)
+            .padding(.top, pt(8))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // In the background, so the picture (wider than the screen) cannot make the screen wider.
@@ -454,87 +454,87 @@ struct ChapterView: View {
     /// Shown if the player bought the full career while peeking ahead at a chapter not reached yet.
     private var ownedAheadCard: some View {
         let current = Chapters.current(game.progress)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: pt(8)) {
             Text("FULL CAREER UNLOCKED")
-                .font(.system(size: 11, weight: .heavy))
-                .tracking(3)
+                .font(.system(size: pt(11), weight: .heavy))
+                .tracking(pt(3))
                 .foregroundStyle(GroovelineLogo.teal)
             Text("Finish Chapter \(current) to reach this chapter.")
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: pt(12), weight: .medium))
                 .foregroundStyle(.white.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Button { game.screen = .chapter(current) } label: {
                 Text("CHAPTER \(current)  →")
-                    .font(.system(size: 15, weight: .heavy))
-                    .tracking(4)
+                    .font(.system(size: pt(15), weight: .heavy))
+                    .tracking(pt(4))
                     .foregroundStyle(.black)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, pt(28))
+                    .padding(.vertical, pt(12))
                     .background(Capsule().fill(GroovelineLogo.teal))
             }
             if !CareerPack.isBundled && !pack.isReady && store.hasVerifiedTransaction {
                 if pack.state == .downloading {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: pt(4)) {
                         ProgressView(value: pack.progress).tint(GroovelineLogo.teal)
                         Text("Downloading Ch 3–12: \(pack.downloadedMB) / \(pack.totalMB) MB")
-                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                            .font(.system(size: pt(11), weight: .medium).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.65))
                     }
-                    .padding(.top, 4)
+                    .padding(.top, pt(4))
                 } else {
                     Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
                         Text("PRE-DOWNLOAD CH 3–12  ·  \(pack.remainingMB) MB")
-                            .font(.system(size: 10, weight: .heavy))
-                            .tracking(1.5)
+                            .font(.system(size: pt(10), weight: .heavy))
+                            .tracking(pt(1.5))
                             .foregroundStyle(GroovelineLogo.teal)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, pt(2))
                 }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, pt(8))
     }
 
     /// Shown for an owned paid chapter whose media pack still needs to be downloaded.
     private var downloadCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: pt(8)) {
             Text("CHAPTERS 3–12 DOWNLOAD")
-                .font(.system(size: 11, weight: .heavy))
-                .tracking(3)
+                .font(.system(size: pt(11), weight: .heavy))
+                .tracking(pt(3))
                 .foregroundStyle(GroovelineLogo.teal)
             if !store.hasVerifiedTransaction {
                 Text("Tap UNLOCK (free in TestFlight) or Restore Purchase to verify your download.")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: pt(12), weight: .medium))
                     .foregroundStyle(.white.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                 if let price = store.priceText {
                     Button { Task { await store.buy() } } label: {
                         Text("UNLOCK  ·  \(price)")
-                            .font(.system(size: 14, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(14), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, pt(24))
+                            .padding(.vertical, pt(10))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                     .disabled(store.busy)
                 }
-                HStack(spacing: 14) {
+                HStack(spacing: pt(14)) {
                     Button { Task { await store.restore() } } label: {
                         Text("RESTORE PURCHASE")
-                            .font(.system(size: 11, weight: .heavy))
-                            .tracking(1.5)
+                            .font(.system(size: pt(11), weight: .heavy))
+                            .tracking(pt(1.5))
                             .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.8))
                     }
                     .disabled(store.busy)
                     Text("·")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: pt(11), weight: .bold))
                         .foregroundStyle(.white.opacity(0.35))
                     Button { showRedeemCode = true } label: {
                         Text("REDEEM CODE")
-                            .font(.system(size: 11, weight: .heavy))
-                            .tracking(1.5)
+                            .font(.system(size: pt(11), weight: .heavy))
+                            .tracking(pt(1.5))
                             .lineLimit(1)
                             .foregroundStyle(GroovelineLogo.teal.opacity(0.9))
                     }
@@ -546,124 +546,124 @@ struct ChapterView: View {
                     ProgressView(value: pack.progress)
                         .tint(GroovelineLogo.teal)
                     Text("\(pack.downloadedMB) / \(pack.totalMB) MB  ·  \(pack.completedFiles)/\(pack.totalFiles) files")
-                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .font(.system(size: pt(12), weight: .semibold).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.85))
                     Text("Chapter 3 unlocks as soon as its records arrive. Chapters 1–2 work offline.")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: pt(11), weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
                     Button { Task { @MainActor in pack.pause() } } label: {
                         Text("PAUSE")
-                            .font(.system(size: 11, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(11), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.white.opacity(0.8))
                     }
                 case .paused:
                     Text("Paused at \(pack.downloadedMB) / \(pack.totalMB) MB. Downloaded files are kept.")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: pt(12), weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                     Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
                         Text("RESUME  ·  \(pack.remainingMB) MB")
-                            .font(.system(size: 14, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(14), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 11)
+                            .padding(.horizontal, pt(24))
+                            .padding(.vertical, pt(11))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                 case .failed(let msg):
                     Text(msg)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: pt(12), weight: .medium))
                         .foregroundStyle(Color(Palette.orange))
                         .fixedSize(horizontal: false, vertical: true)
                     Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
                         Text("TRY AGAIN  ·  \(pack.remainingMB) MB")
-                            .font(.system(size: 14, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(14), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 11)
+                            .padding(.horizontal, pt(24))
+                            .padding(.vertical, pt(11))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                 case .needed, .ready:
                     Text("One-time ~\(pack.remainingMB) MB download (chapter 3 unlocks first). Chapters 1–2 work offline without it.")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: pt(12), weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                     Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
                         Text("DOWNLOAD  ·  \(pack.remainingMB) MB")
-                            .font(.system(size: 14, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(14), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 11)
+                            .padding(.horizontal, pt(24))
+                            .padding(.vertical, pt(11))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                 }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, pt(8))
     }
 
     /// The offer at the door of chapter 3: one purchase opens the rest of the career.
     private var unlockCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: pt(8)) {
             Text("10 more chapters · 60+ original records · vinyl by ear, drum machine, B2B & 60,000-person festival. One purchase, no ads, no account.")
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: pt(12), weight: .medium))
                 .foregroundStyle(.white.opacity(0.82))
                 .fixedSize(horizontal: false, vertical: true)
             if !CareerPack.isBundled {
                 Text("Chapters 1–2 work offline. Chapters 3–12 require a one-time ~\(CareerPack.estimatedDownloadMB) MB download after unlocking.")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: pt(11), weight: .medium))
                     .foregroundStyle(.white.opacity(0.58))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let price = store.priceText {
                 Button { Task { await store.buy() } } label: {
                     Text("UNLOCK CAREER  ·  \(price)")
-                        .font(.system(size: 14, weight: .heavy))
-                        .tracking(2)
+                        .font(.system(size: pt(14), weight: .heavy))
+                        .tracking(pt(2))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
+                        .padding(.horizontal, pt(24))
+                        .padding(.vertical, pt(12))
                         .background(Capsule().fill(GroovelineLogo.teal))
                 }
                 .disabled(store.busy)
             } else if store.productFailed {
                 Text("Can't reach the App Store right now.")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: pt(12), weight: .medium))
                     .foregroundStyle(.white.opacity(0.6))
                 Button { Task { await store.loadProduct() } } label: {
                     Text("TRY AGAIN")
-                        .font(.system(size: 13, weight: .heavy))
-                        .tracking(3)
+                        .font(.system(size: pt(13), weight: .heavy))
+                        .tracking(pt(3))
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, pt(28))
+                        .padding(.vertical, pt(10))
                         .background(Capsule().fill(GroovelineLogo.teal))
                 }
             } else {
                 ProgressView().tint(.white)
             }
-            HStack(spacing: 14) {
+            HStack(spacing: pt(14)) {
                 Button { Task { await store.restore() } } label: {
                     Text("RESTORE PURCHASE")
-                        .font(.system(size: 11, weight: .heavy))
-                        .tracking(1.5)
+                        .font(.system(size: pt(11), weight: .heavy))
+                        .tracking(pt(1.5))
                         .lineLimit(1)
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .disabled(store.busy)
                 Text("·")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: pt(11), weight: .bold))
                     .foregroundStyle(.white.opacity(0.35))
                 Button { showRedeemCode = true } label: {
                     Text("REDEEM CODE")
-                        .font(.system(size: 11, weight: .heavy))
-                        .tracking(1.5)
+                        .font(.system(size: pt(11), weight: .heavy))
+                        .tracking(pt(1.5))
                         .lineLimit(1)
                         .foregroundStyle(GroovelineLogo.teal.opacity(0.9))
                 }
@@ -671,12 +671,12 @@ struct ChapterView: View {
             }
             if let message = store.message {
                 Text(message)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: pt(11), weight: .medium))
                     .foregroundStyle(Color(Palette.orange))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, pt(8))
     }
 
     private var backdrop: some View {
@@ -693,8 +693,13 @@ struct ChapterView: View {
     /// From the first step not done to the end of the chapter; with everything done, from the start.
     private func playOn() {
         let from = nextIndex ?? 0
-        let screens = chapter.steps[from...].flatMap { $0.screens }
+        let screens = chapter.steps[from...].flatMap { played($0) }
         game.run(screens, home: .chapter(chapter.number))
+    }
+
+    /// What a step plays: its screens, and for the MERIDIAN row the opening on the decks too.
+    private func played(_ step: ChapterStep) -> [Game.Screen] {
+        step.id == "cold-open" ? Opening.wholeScene : step.screens
     }
 
     private func row(_ step: ChapterStep, index: Int) -> some View {
@@ -710,44 +715,44 @@ struct ChapterView: View {
         let symbol = step.icon ?? icon
 
         return Button {
-            game.run(step.screens, home: .chapter(chapter.number))
+            game.run(played(step), home: .chapter(chapter.number))
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: pt(12)) {
                 Image(systemName: open ? symbol : "lock.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: pt(14), weight: .bold))
                     .foregroundStyle(isNext ? Color.black : GroovelineLogo.teal)
-                    .frame(width: 30, height: 30)
+                    .frame(width: pt(30), height: pt(30))
                     .background(Circle().fill(isNext ? GroovelineLogo.teal : Color.white.opacity(0.08)))
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: pt(1)) {
                     Text(step.title)
-                        .font(.system(size: 13, weight: .heavy))
-                        .tracking(1.5)
+                        .font(.system(size: pt(13), weight: .heavy))
+                        .tracking(pt(1.5))
                         .foregroundStyle(.white)
                     Text(step.detail)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: pt(11), weight: .medium))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
                 }
-                Spacer(minLength: 6)
+                Spacer(minLength: pt(6))
                 if step.kind == .story {
                     Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: pt(15), weight: .bold))
                         .foregroundStyle(done ? GroovelineLogo.teal : Color.white.opacity(0.3))
                 } else {
                     let got = game.progress.stars[step.id] ?? 0
-                    HStack(spacing: 2) {
+                    HStack(spacing: pt(2)) {
                         ForEach(0..<3, id: \.self) { i in
                             Image(systemName: i < got ? "star.fill" : "star")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: pt(12), weight: .bold))
                                 .foregroundStyle(i < got ? Color(Palette.orange) : Color.white.opacity(0.25))
                         }
                     }
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(isNext ? 0.7 : 0.5)))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(isNext ? GroovelineLogo.teal.opacity(0.7) : Color.white.opacity(0.1), lineWidth: 1))
+            .padding(.horizontal, pt(12))
+            .padding(.vertical, pt(5))
+            .background(RoundedRectangle(cornerRadius: pt(12)).fill(Color.black.opacity(isNext ? 0.7 : 0.5)))
+            .overlay(RoundedRectangle(cornerRadius: pt(12)).stroke(isNext ? GroovelineLogo.teal.opacity(0.7) : Color.white.opacity(0.1), lineWidth: 1))
             .opacity(open ? 1 : 0.45)
         }
         .disabled(!open)

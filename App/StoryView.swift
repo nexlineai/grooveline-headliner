@@ -70,28 +70,28 @@ struct StoryView: View {
     }
 
     private func caption(_ line: StoryLine) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: pt(5)) {
             Text(line.who)
-                .font(.system(size: 12, weight: .heavy))
-                .tracking(3)
+                .font(.system(size: pt(12), weight: .heavy))
+                .tracking(pt(3))
                 .foregroundStyle(Color(Palette.teal))
             Text(line.text)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: pt(19), weight: .semibold))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .frame(maxWidth: 600, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.black.opacity(0.66)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(Palette.teal).opacity(0.35), lineWidth: 1))
-        .padding(.bottom, 12)
+        .padding(.horizontal, pt(18))
+        .padding(.vertical, pt(12))
+        .frame(maxWidth: pt(600), alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: pt(14)).fill(.black.opacity(0.66)))
+        .overlay(RoundedRectangle(cornerRadius: pt(14)).stroke(Color(Palette.teal).opacity(0.35), lineWidth: 1))
+        .padding(.bottom, pt(12))
     }
 
     private func card(_ line: StoryLine) -> some View {
         Text(line.text)
-            .font(.system(size: 34, weight: .black))
-            .tracking(8)
+            .font(.system(size: pt(34), weight: .black))
+            .tracking(pt(8))
             .multilineTextAlignment(.center)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

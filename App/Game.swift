@@ -9,7 +9,7 @@ let gameLog = Logger(subsystem: "org.grooveline.headliner", category: "game")
 
 /// App-wide state: which screen is up, what comes after it, the deck engine, the crate and the story.
 final class Game: ObservableObject {
-    enum Screen: Equatable { case title, chapter(Int), story(String), booth, lesson(String), night(String), bag, credits }
+    enum Screen: Equatable { case title, chapter(Int), story(String), booth, lesson(String), night(String), bag, credits, offer }
 
     @Published var screen: Screen = .title { didSet { updateMenuMusic() } }
     /// The radio station's ID, fired with the JINGLE button in the studio.
@@ -153,6 +153,7 @@ final class Game: ObservableObject {
         case "night": openBooth(night: defaults.string(forKey: "night") ?? Nights.firstParty.id)
         case "story": screen = .story(defaults.string(forKey: "scene") ?? "cold-open")
         case "credits": screen = .credits
+        case "offer": screen = .offer
         case "bag":
             // The screenshot run shows a bag part-way packed (not saved).
             if defaults.bool(forKey: "demoBag") { progress.closingSet = nil; demoBag = ["bastidores", "holofote", "meridiano", "ponte", "tabla"] }
@@ -203,6 +204,39 @@ final class Game: ObservableObject {
         defaults.set(defaults.integer(forKey: countKey) + 1, forKey: countKey)
         defaults.set(shortVersion, forKey: "lastReviewedVersion")
         return true
+    }
+
+    /// PLAY on the title: a new player starts on the decks (`Opening`), everybody else in the
+    /// chapter they are up to. The opening counts as seen when it starts, so it never comes twice.
+    func play() {
+        if Opening.due(progress) {
+            progress.seen.insert(Opening.id)
+            progress.save()
+            run(Opening.screens, home: .chapter(1))
+        } else {
+            open(chapter: Chapters.current(progress))
+        }
+    }
+
+    /// The opening was played to its end: the MERIDIAN row of chapter 1 is done with it.
+    func openingPlayed() {
+        if UserDefaults.standard.string(forKey: "screen") == nil {
+            progress.seen.insert("cold-open")
+            progress.save()
+        }
+        closeBooth()
+    }
+
+    /// Goes on to a chapter. On the way into chapter 2 (the first party is done) the offer comes
+    /// first, once; not when the career is open, and not without a price to show (offline).
+    func open(chapter number: Int) {
+        let defaults = UserDefaults.standard
+        if number == 2, !store.careerOpen, store.priceText != nil, !defaults.bool(forKey: "offerSeen") {
+            defaults.set(true, forKey: "offerSeen")
+            screen = .offer
+        } else {
+            screen = .chapter(number)
+        }
     }
 
     /// Opens the booth: free play, or a lesson when one is named.
@@ -347,7 +381,7 @@ final class Game: ObservableObject {
 
     /// The menu music plays on the title and chapter screens and fades out everywhere else.
     private func updateMenuMusic() {
-        var wanted = screen == .title
+        var wanted = screen == .title || screen == .offer
         if case .chapter = screen { wanted = true }
         if wanted {
             menuMusicStop?.cancel()

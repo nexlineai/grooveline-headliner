@@ -7,20 +7,20 @@ struct TitleView: View {
     private func small(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11, weight: .heavy))
-                .tracking(2)
+                .font(.system(size: pt(11), weight: .heavy))
+                .tracking(pt(2))
                 .foregroundStyle(.white.opacity(0.85))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, pt(16))
+                .padding(.vertical, pt(8))
                 .background(Capsule().stroke(.white.opacity(0.4), lineWidth: 1))
         }
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: pt(4)) {
             Spacer()
-            GroovelineLogo(height: 30)
-                .padding(.bottom, 6)
+            GroovelineLogo(height: pt(30))
+                .padding(.bottom, pt(6))
                 // Hidden: hold for three seconds to open (or lock again) every chapter, for testing.
                 .onLongPressGesture(minimumDuration: 3) {
                     guard game.store.devUnlockAllowed else { return }
@@ -30,50 +30,49 @@ struct TitleView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { toast = nil }
                 }
             Text("HEADLINER")
-                .font(.custom("Orbitron-Black", size: 58))
-                .tracking(4)
+                .font(.custom("Orbitron-Black", size: pt(58)))
+                .tracking(pt(4))
                 .foregroundStyle(.white)
-                .shadow(color: Color(Palette.magenta).opacity(0.9), radius: 16)
+                .shadow(color: Color(Palette.magenta).opacity(0.9), radius: pt(16))
             Text("From the bedroom to the main stage")
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: pt(15), weight: .medium))
                 .foregroundStyle(.white.opacity(0.75))
             Button {
-                // The chapter you are up to.
-                game.screen = .chapter(Chapters.current(game.progress))
+                game.play()
             } label: {
                 Text("PLAY")
-                    .font(.system(size: 17, weight: .heavy))
-                    .tracking(6)
+                    .font(.system(size: pt(17), weight: .heavy))
+                    .tracking(pt(6))
                     .foregroundStyle(.black)
-                    .padding(.horizontal, 54)
-                    .padding(.vertical, 13)
+                    .padding(.horizontal, pt(54))
+                    .padding(.vertical, pt(13))
                     .background(Capsule().fill(Color(Palette.teal)))
             }
-            .padding(.top, 16)
-            HStack(spacing: 12) {
+            .padding(.top, pt(16))
+            HStack(spacing: pt(12)) {
                 small("FREE PLAY") { game.run([.booth]) }
             }
-            .padding(.top, 10)
-            .padding(.bottom, game.unlockAll ? 4 : 24)
+            .padding(.top, pt(10))
+            .padding(.bottom, pt(game.unlockAll ? 4 : 24))
             // Only with Zé's hidden unlock on: which build this is (players never see it).
             if game.unlockAll {
                 Text("Build \(game.build)")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: pt(11), weight: .medium))
                     .foregroundStyle(.white.opacity(0.45))
-                    .padding(.bottom, 12)
+                    .padding(.bottom, pt(12))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .top) {
             if let toast {
                 Text(toast)
-                    .font(.system(size: 12, weight: .heavy))
-                    .tracking(3)
+                    .font(.system(size: pt(12), weight: .heavy))
+                    .tracking(pt(3))
                     .foregroundStyle(.black)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, pt(16))
+                    .padding(.vertical, pt(8))
                     .background(Capsule().fill(Color(Palette.teal)))
-                    .padding(.top, 14)
+                    .padding(.top, pt(14))
             }
         }
         .background {

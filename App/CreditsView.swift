@@ -74,12 +74,12 @@ struct CreditsView: View {
     }
 
     private var credits: some View {
-        VStack(spacing: 34) {
-            VStack(spacing: 10) {
-                GroovelineLogo(height: 30)
+        VStack(spacing: pt(34)) {
+            VStack(spacing: pt(10)) {
+                GroovelineLogo(height: pt(30))
                 Text("HEADLINER")
-                    .font(.custom("Orbitron-Bold", size: 30))
-                    .tracking(8)
+                    .font(.custom("Orbitron-Bold", size: pt(30)))
+                    .tracking(pt(8))
                     .foregroundStyle(.white)
             }
             section("THANK YOU, LISBON.", [
@@ -98,23 +98,23 @@ struct CreditsView: View {
                 "Every record in this game except the white label was written as code and synthesized from nothing: no samples, no commercial music. The pictures, the voices and the moving scenes were made with generative AI from our own descriptions: the pictures, the voices and the moving rooms with Grok (xAI), the talking scenes with Grok (xAI) and Gemini (Google). The decks, the mixer and the crowd are all written in code.",
             ])
         }
-        .frame(maxWidth: 560)
-        .padding(.horizontal, 24)
+        .frame(maxWidth: pt(560))
+        .padding(.horizontal, pt(24))
         .fixedSize(horizontal: false, vertical: true)
     }
 
     private func section(_ title: String, _ paragraphs: [String]) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: pt(12)) {
             Text(title)
-                .font(.custom("Orbitron-Bold", size: 17))
-                .tracking(4)
+                .font(.custom("Orbitron-Bold", size: pt(17)))
+                .tracking(pt(4))
                 .foregroundStyle(GroovelineLogo.teal)
             ForEach(paragraphs, id: \.self) { p in
                 Text(p)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: pt(16), weight: .medium))
                     .foregroundStyle(.white.opacity(0.92))
                     .multilineTextAlignment(.center)
-                    .lineSpacing(3)
+                    .lineSpacing(pt(3))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -132,43 +132,43 @@ struct CreditsView: View {
                 }
                 .clipped()
                 .ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: pt(10)) {
                 Text("ZDB")
-                    .font(.system(size: 12, weight: .heavy))
-                    .tracking(3)
+                    .font(.system(size: pt(12), weight: .heavy))
+                    .tracking(pt(3))
                     .foregroundStyle(Color(Palette.teal))
                 Text("This one is real. Play a live set on Grooveline.")
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: pt(19), weight: .semibold))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
+                HStack(spacing: pt(10)) {
                     Link(destination: Self.liveURL) {
                         Text("GO LIVE ON GROOVELINE")
-                            .font(.system(size: 13, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(13), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, pt(16))
+                            .padding(.vertical, pt(10))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                     Button(action: finish) {
                         Text("THE END")
-                            .font(.system(size: 13, weight: .heavy))
-                            .tracking(2)
+                            .font(.system(size: pt(13), weight: .heavy))
+                            .tracking(pt(2))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, pt(16))
+                            .padding(.vertical, pt(10))
                             .background(Capsule().stroke(.white.opacity(0.5), lineWidth: 1))
                     }
                 }
-                .padding(.top, 4)
+                .padding(.top, pt(4))
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
-            .frame(maxWidth: 600, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(.black.opacity(0.66)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(Palette.teal).opacity(0.35), lineWidth: 1))
-            .padding(.bottom, 12)
+            .padding(.horizontal, pt(18))
+            .padding(.vertical, pt(14))
+            .frame(maxWidth: pt(600), alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: pt(14)).fill(.black.opacity(0.66)))
+            .overlay(RoundedRectangle(cornerRadius: pt(14)).stroke(Color(Palette.teal).opacity(0.35), lineWidth: 1))
+            .padding(.bottom, pt(12))
         }
     }
 
@@ -194,7 +194,7 @@ struct CreditsView: View {
     }
 
     /// How long the climb takes: from the title just below the middle to the last line off the top.
-    private var rollSeconds: Double { Double(textHeight + screenHeight * Self.startAt + 20) / Self.rollSpeed }
+    private var rollSeconds: Double { Double(textHeight + screenHeight * Self.startAt + 20) / (Self.rollSpeed * Double(Layout.scale)) }
 
     private func startRoll() {
         guard !rolling, !zdb, textHeight > 0 else { return }

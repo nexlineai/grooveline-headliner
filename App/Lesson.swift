@@ -163,7 +163,7 @@ struct Lesson {
 }
 
 enum Lessons {
-    static func find(_ id: String) -> Lesson? { all.first { $0.id == id } }
+    static func find(_ id: String) -> Lesson? { id == Opening.id ? Opening.lesson : all.first { $0.id == id } }
 
     static let all: [Lesson] = [firstMix, onThePhrase, bassSwap, inYourEars, requests, syncOff, byEar, holdIt, longBlend, onAir, warmUp, keys, filterMix, tempo, drums, synth, dubplate, borrowedBooth, genreSwitch, delay, backToBack, skip]
 
@@ -947,6 +947,8 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var taskDone = false
     /// Set when the lesson is over: 1 to 3.
     @Published private(set) var stars: Int?
+    /// The opening is over: it goes on by itself, without stars or a result card.
+    @Published private(set) var over = false
     /// The control to point at right now.
     @Published private(set) var target: LessonTarget?
     /// The coach is talking (the music steps back a little).
@@ -1005,6 +1007,19 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
     /// The step to begin with (the screenshot run jumps into the middle of a lesson).
     var startAt = 0
 
+    private var opening: Bool { lesson.id == Opening.id }
+
+    /// The crowd's mood in the opening (0...3); nil in a lesson, where the friends just dance.
+    var crowd: Int? {
+        opening ? Opening.crowd[min(index + (goalMet ? 1 : 0), Opening.crowd.count - 1)] : nil
+    }
+
+    /// The step waits for a hand on the crossfader.
+    var waitsForCrossfader: Bool {
+        if !goalMet, lesson.steps.indices.contains(index), case .crossfader = lesson.steps[index].goal { return true }
+        return false
+    }
+
     func begin() {
         guard !started, !lesson.steps.isEmpty else { return }
         started = true
@@ -1056,7 +1071,8 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
         voice?.stop()
         voice = nil
         speaking = false
-        guard let url = Media.url(forResource: name, withExtension: "m4a", subdirectory: "Lessons"),
+        // (An empty name would find the first m4a in the bundle.)
+        guard !name.isEmpty, let url = Media.url(forResource: name, withExtension: "m4a", subdirectory: "Lessons"),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.delegate = self
         voice = player
@@ -1075,7 +1091,7 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     func update(_ facts: BoothFacts) {
-        guard started, stars == nil, lesson.steps.indices.contains(index) else { return }
+        guard started, stars == nil, !over, lesson.steps.indices.contains(index) else { return }
         let step = lesson.steps[index]
         if facts.stepOns > stepOnsSeen {
             // A hand on her deck (the booth refused it): she says so, and it costs a star.
@@ -1102,7 +1118,7 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
                     startBeat = from
                     let gone = max(0, (facts.beat[0] - from) / 4)
                     let text = "BAR \(min(n, Int(gone) + 1)) OF \(n)"
-                    if text != progress { progress = text }
+                    if !opening && text != progress { progress = text }
                     if gone >= Double(n) { met() }
                 }
             case .nextPhrase:
@@ -1332,6 +1348,10 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
                 if !speaking { met() }
             }
         }
+        if let crowd {
+            let text = "THE CROWD IS \(NightRunner.moods[crowd])"
+            if text != progress { progress = text }
+        }
         wasOn = facts.motorOn
         fresh = false
         // Done early? The coach still finishes the sentence.
@@ -1353,6 +1373,10 @@ final class LessonRunner: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     private func finish() {
+        if opening {
+            over = true
+            return
+        }
         // Stars for what took skill: how close the start was and on which try, and, where the
         // lesson asks for it, taking the old record out at a phrase change.
         var earned: Int
@@ -1415,19 +1439,19 @@ struct LessonOverlay: View {
                     // Top left, after the back button, narrow enough to stay clear of the
                     // buttons on the right; the count or countdown sits under the task.
                     HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: pt(6)) {
                             chip
                             if !runner.progress.isEmpty { progressTag }
                         }
-                        .frame(maxWidth: 400, alignment: .leading)
+                        .frame(maxWidth: pt(400), alignment: .leading)
                         Spacer(minLength: 0)
                     }
-                    .padding(.leading, 48)
-                    Spacer(minLength: 4)
-                    if showWords { words }
+                    .padding(.leading, pt(48))
+                    Spacer(minLength: pt(4))
+                    if showWords && !runner.caption.isEmpty { words }
                 }
-                .padding(.top, 8)
-                .padding(.bottom, 8)
+                .padding(.top, pt(8))
+                .padding(.bottom, pt(8))
                 .frame(maxWidth: .infinity)
                 .frame(height: max(60, roomHeight))
                 .allowsHitTesting(false)
@@ -1435,85 +1459,86 @@ struct LessonOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeOut(duration: 0.2), value: runner.taskDone)
+        .onChange(of: runner.over) { _, over in if over { onContinue() } }
     }
 
     private var chip: some View {
         let colour = runner.taskDone ? GroovelineLogo.teal : Color(Palette.orange)
-        return HStack(spacing: 8) {
+        return HStack(spacing: pt(8)) {
             Image(systemName: runner.taskDone ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: pt(12), weight: .bold))
             Text(runner.task)
-                .font(.system(size: 11, weight: .heavy))
-                .tracking(1.5)
+                .font(.system(size: pt(11), weight: .heavy))
+                .tracking(pt(1.5))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(colour)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(0.72)))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(colour.opacity(0.6), lineWidth: 1))
+        .padding(.horizontal, pt(14))
+        .padding(.vertical, pt(7))
+        .background(RoundedRectangle(cornerRadius: pt(16)).fill(.black.opacity(0.72)))
+        .overlay(RoundedRectangle(cornerRadius: pt(16)).stroke(colour.opacity(0.6), lineWidth: 1))
     }
 
     /// The bar count, the countdown to the news, the reason a blend stopped counting.
     private var progressTag: some View {
         Text(runner.progress)
-            .font(.system(size: 15, weight: .heavy).monospacedDigit())
-            .tracking(1)
+            .font(.system(size: pt(15), weight: .heavy).monospacedDigit())
+            .tracking(pt(1))
             .foregroundStyle(.white)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
+            .padding(.horizontal, pt(12))
+            .padding(.vertical, pt(5))
             .background(Capsule().fill(.black.opacity(0.72)))
             .overlay(Capsule().stroke(Color.white.opacity(0.25), lineWidth: 1))
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: pt(3)) {
             Text(runner.lesson.coach)
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(3)
+                .font(.system(size: pt(10), weight: .heavy))
+                .tracking(pt(3))
                 .foregroundStyle(GroovelineLogo.teal)
             Text(runner.caption)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: pt(14), weight: .semibold))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(maxWidth: 560, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.black.opacity(0.66)))
+        .padding(.horizontal, pt(14))
+        .padding(.vertical, pt(8))
+        .frame(maxWidth: pt(560), alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: pt(12)).fill(.black.opacity(0.66)))
     }
 
     private func result(_ stars: Int) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: pt(10)) {
             Text("LESSON \(runner.lesson.number)")
-                .font(.system(size: 12, weight: .heavy))
-                .tracking(5)
+                .font(.system(size: pt(12), weight: .heavy))
+                .tracking(pt(5))
                 .foregroundStyle(GroovelineLogo.teal)
             Text(runner.lesson.title)
-                .font(.custom("Orbitron-Black", size: 38))
-                .tracking(3)
+                .font(.custom("Orbitron-Black", size: pt(38)))
+                .tracking(pt(3))
                 .foregroundStyle(.white)
-            HStack(spacing: 10) {
+            HStack(spacing: pt(10)) {
                 ForEach(0..<3, id: \.self) { i in
                     Image(systemName: i < stars ? "star.fill" : "star")
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: pt(30), weight: .bold))
                         .foregroundStyle(i < stars ? Color(Palette.orange) : .white.opacity(0.3))
                 }
             }
             Text(runner.verdict)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: pt(14), weight: .medium))
                 .foregroundStyle(.white.opacity(0.75))
             Button(action: onContinue) {
                 Text("CONTINUE")
-                    .font(.system(size: 15, weight: .heavy))
-                    .tracking(5)
+                    .font(.system(size: pt(15), weight: .heavy))
+                    .tracking(pt(5))
                     .foregroundStyle(.black)
-                    .padding(.horizontal, 40)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, pt(40))
+                    .padding(.vertical, pt(12))
                     .background(Capsule().fill(GroovelineLogo.teal))
             }
-            .padding(.top, 8)
+            .padding(.top, pt(8))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.opacity(0.72).ignoresSafeArea())

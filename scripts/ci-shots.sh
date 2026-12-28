@@ -19,9 +19,10 @@ scripts/annotate-errors.sh build/xcodebuild-sim.log
 [ "$status" -eq 0 ] || exit "$status"
 app="$dd/Build/Products/Debug-iphonesimulator/GroovelineHeadliner.app"
 
-# Newest iOS runtime, a plain iPhone if there is one.
-udid=$(xcrun simctl list devices available -j | python3 -c '
+# Newest iOS runtime; "iPhone": a plain one if there is one, "iPad": an 11-inch one if there is one.
+pick() { xcrun simctl list devices available -j | python3 -c '
 import json, sys, re
+kind = sys.argv[1]
 best = None
 for runtime, devices in json.load(sys.stdin)["devices"].items():
     m = re.search(r"iOS-(\d+)-(\d+)", runtime)
@@ -30,27 +31,32 @@ for runtime, devices in json.load(sys.stdin)["devices"].items():
     version = (int(m.group(1)), int(m.group(2)))
     for d in devices:
         name = d["name"]
-        if not name.startswith("iPhone"):
+        if not name.startswith(kind):
             continue
-        plain = re.fullmatch(r"iPhone \d+", name) is not None
+        plain = re.fullmatch(r"iPhone \d+", name) is not None or "11-inch" in name
         key = (version, plain, name)
         if best is None or key > best[0]:
             best = (key, d["udid"], name, runtime)
 if best is None:
-    sys.exit("no iPhone simulator on this runner")
+    sys.exit("no " + kind + " simulator on this runner")
 print(best[1])
 print(best[2], best[3], file=sys.stderr)
-')
-echo "simulator: $udid"
-xcrun simctl boot "$udid"
-xcrun simctl bootstatus "$udid" -b
-xcrun simctl install "$udid" "$app"
+' "$1"; }
+start() { # iPhone or iPad: `shot` works on the one started last
+  udid=$(pick "$1")
+  echo "simulator: $udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b
+  xcrun simctl install "$udid" "$app"
+}
+start iPhone
 
 # Which shots run (build 18 Nov, Zé: 91 shots on every push is far too slow):
 #  - SHOTS_MODE=full (a `full-shots-*` tag): all of them;
 #  - otherwise only QUICK, plus any names in a `[shots: name name]` tag of the commit message
 #    (read from the SHOTS_COMMIT_MESSAGE environment variable, never interpolated into a command).
-QUICK=" title chapter-locked chapter3 paywall chapter2 booth lesson lesson-sync shop-night "
+QUICK=" title chapter-locked chapter3 paywall chapter2 booth lesson lesson-sync shop-night opening opening-end offer "
+QUICK+="ipad-title ipad-chapter ipad-offer ipad-opening ipad-booth ipad-lesson ipad-night ipad-story ipad-studio "
 if [[ "${SHOTS_MODE:-quick}" != full ]]; then
   if [[ "${SHOTS_COMMIT_MESSAGE:-}" =~ \[shots:\ ([a-z0-9\ -]+)\] ]]; then
     for n in ${BASH_REMATCH[1]}; do QUICK+="$n "; done
@@ -78,6 +84,10 @@ shot chapter3 5 -screen chapter -chapter 3
 # The offer at the door of chapter 3 (Debug-only -forceLocked / -shotPrice; also the IAP review screenshot).
 shot paywall 5 -screen chapter -chapter 3 -forceLocked 1 -shotPrice '$4.99'
 shot chapter2 5 -screen chapter -chapter 2
+# The opening a new player gets from PLAY: the first step, and the crowd at the end of it. The offer after the first party.
+shot opening 5 -screen lesson -lesson opening
+shot opening-end 6 -screen lesson -lesson opening -lessonStep 3
+shot offer 5 -screen offer -forceLocked 1 -shotPrice '$4.99'
 shot booth 9 -screen booth -demo 1
 shot lesson 6 -screen lesson
 shot lesson2 6 -screen lesson -lesson on-the-phrase
@@ -177,6 +187,26 @@ shot review-cooldown 8 -reviewTest garage-party -unlockAll 0
 # What the app logged (audio engine, track loading), for reading next to the pictures.
 xcrun simctl spawn "$udid" log show --last 3m --style compact --info --debug \
   --predicate 'subsystem == "org.grooveline.headliner"' 2>/dev/null | tail -n 60 > build/shots/log.txt || true
+xcrun simctl shutdown "$udid" || true
+
+# The iPad has its own layout (App/Layout.swift, since 1.3.0): one of every kind of screen.
+start iPad
+shot ipad-title 8
+shot ipad-chapter 5 -screen chapter -demoProgress 1 -unlockAll 0
+shot ipad-paywall 5 -screen chapter -chapter 3 -forceLocked 1 -shotPrice '$4.99'
+shot ipad-offer 5 -screen offer -forceLocked 1 -shotPrice '$4.99'
+shot ipad-opening 6 -screen lesson -lesson opening
+shot ipad-opening-end 6 -screen lesson -lesson opening -lessonStep 3
+shot ipad-booth 9 -screen booth -demo 1
+shot ipad-lesson 7 -screen lesson
+shot ipad-night 12 -screen night -demo 1
+shot ipad-night-end 30 -screen night -demo 1
+shot ipad-story 5 -screen story -scene cold-open
+shot ipad-studio 8 -screen lesson -lesson drums -lessonStep 1 -demoPattern 1 -demo 1
+shot ipad-crate 6 -screen booth -crate 1
+shot ipad-phones 6 -screen booth -phones 1 -phonesMode 1 -demo 1
+shot ipad-bag 5 -screen bag -demoBag 1
+shot ipad-credits 12 -screen credits
 xcrun simctl shutdown "$udid" || true
 # Landscape apps come out sideways on a portrait simulator; turn them upright.
 for f in build/shots/*.png; do

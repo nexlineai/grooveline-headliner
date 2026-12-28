@@ -13,15 +13,16 @@ settings:
     # Must equal the App Store version string typed on the version page in App Store Connect.
     # 1.0 went live 20 Nov 2026; 1.1.0 went live 23 Nov (iOS 17+, EU live 3 Dec);
     # 1.2.0 moves chapters 3-12 media to the gated Cloudflare R2 pack (~65 MB initial download).
+    # 1.3.0: new players start on the decks, the offer after the first party, a real iPad layout.
     # 1.2.1 adds multi-milestone App Store review prompts, in-app Offer Code redemption, and international ASO.
     # testflight.yml refuses a tag that does not match this value.
-    MARKETING_VERSION: "1.2.1"
+    MARKETING_VERSION: "1.3.0"
     # CI overrides this with the workflow run number; every upload needs a higher one.
     # Nothing here is the App Store build number: that is BUILD_NUMBER = github.run_number.
     CURRENT_PROJECT_VERSION: "1"
     # Swift 5 mode: the audio thread shares plain memory with the game on purpose.
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
 targets:
@@ -54,10 +55,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        # iPhone only. Must be HERE: XcodeGen's iOS preset sets "1,2" on the target and beats the
-        # project-wide value above (v0.1.0-4 shipped with iPad and App Store Connect asked for
-        # 13-inch iPad screenshots).
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad (since 1.3.0; the iPad has its own layout, App/Layout.swift). Once a version
+        # with iPad is in the App Store this can never go back to "1": Apple refuses an update that
+        # runs on fewer devices (QA1623). The store page needs 13-inch iPad screenshots.
+        TARGETED_DEVICE_FAMILY: "1,2"
         PRODUCT_BUNDLE_IDENTIFIER: org.grooveline.headliner
         PRODUCT_NAME: GroovelineHeadliner
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -36,7 +36,10 @@ Design, story, decisions and the build log are in the vault:
   the commit message. A new screen: add its `shot` line AND name it in the commit message. All ~90:
   `git tag full-shots-N && git push origin full-shots-N` (about 25 min). Store pictures: tag `store-shots-N`.
 - `project.yml` -> `xcodegen generate` -> `GroovelineHeadliner.xcodeproj` (gitignored).
-- iOS 26.0, iPhone only, landscape only, Swift 5 language mode.
+- iOS 17.0+, iPhone and (since 1.3.0) iPad, landscape only, Swift 5 language mode.
+- Sizes: SwiftUI measures are iPhone points wrapped in `pt(...)` (`App/Layout.swift`: 1 on an iPhone, up to 1.6 on an iPad);
+  the booth's gear and the room above it get theirs from `BoothLayout`. New screens: use `pt(...)` for every size and padding.
+- `App/Opening.swift` is what PLAY runs for a new player. It is a `Lesson` outside `Lessons.all` on purpose (the web reads that list).
 - Launch arguments for screenshots: `-screen booth`, `-demo 1`, `-screen lesson`, `-screen story -scene <id>`. Add one per new screen and a
   `shot` line in `scripts/ci-shots.sh`.
 - **Rating sheet (26 Dec):** `requestReview` does nothing in TestFlight builds (Apple's rule), so it cannot be tested there. Debug-only

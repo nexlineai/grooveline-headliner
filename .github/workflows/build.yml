@@ -5,7 +5,8 @@ name: build
 
 on:
   push:
-    branches: [main]
+    # A version being built (v1.3-first-minutes) gets the same Mac build and pictures as main.
+    branches: [main, 'v1.*']
     # The web version (web.yml) and Android (android.yml) have their own Linux workflows: a push that only touches web/ or android/ (or only
     # notes like CLAUDE.md) must not start a Mac build, nor cancel one that is running.
     paths-ignore: ['web/**', '.github/workflows/web.yml', 'android/**', '.github/workflows/android.yml', '**/*.md']

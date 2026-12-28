@@ -36,6 +36,7 @@ struct RootView: View {
             case .night(let id): BoothView(lessonID: nil, nightID: id).id("\(id)#\(game.attempt)")
             case .bag: BagView()
             case .credits: CreditsView()
+            case .offer: OfferView()
             case .story(let id):
                 if let scene = game.scene(id) {
                     StoryView(scene: scene) { game.sceneEnded(id) }

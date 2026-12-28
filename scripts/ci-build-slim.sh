@@ -22,7 +22,8 @@ scripts/annotate-errors.sh build/xcodebuild-slim.log
 app="$dd/Build/Products/Release-iphoneos/GroovelineHeadliner.app"
 
 # Required free/core files must exist in the slim bundle.
-for must in PrivacyInfo.xcprivacy tracks.json scenes.json menu-loop.m4a title-floor.jpg jingle.m4a bag-01.m4a room-bedroom.jpg; do
+for must in PrivacyInfo.xcprivacy tracks.json scenes.json menu-loop.m4a title-floor.jpg jingle.m4a bag-01.m4a room-bedroom.jpg \
+  opening-01.m4a room-meridian.jpg room-meridian-nodding.mp4 room-meridian-dancing.mp4 room-meridian-nuts.mp4; do
   [ -f "$app/$must" ] || { echo "::error title=slim-bundle::Missing required free asset in slim bundle: $must"; exit 1; }
 done
 

@@ -88,6 +88,10 @@ final class BoothScene: SKScene {
     private var pointer: SKShapeNode?
     private var pointedAt: LessonTarget?
     private var lessonReady = false
+    /// The opening (`Opening`): the records turn by themselves and only the crossfader and the
+    /// records take a hand. When they last went round while waiting for that hand.
+    private var opening: Bool { lesson?.lesson.id == Opening.id }
+    private var wentRoundAt: TimeInterval = 0
 
     // Settings.
     private var pitchFader = [0.5, 0.5]      // 1 = top = slower, as on a turntable
@@ -198,6 +202,11 @@ final class BoothScene: SKScene {
         view.isMultipleTouchEnabled = true
         if let lesson {
             setTheDesk(lesson.lesson.desk)
+            if opening {
+                // (The screenshot run can jump to the end, where the crossfader has gone over.)
+                if lesson.startAt >= 3 { cross = 1 }
+                for deck in decks where deck.isLoaded { deck.motorOn = true }
+            }
         } else if let info = nightInfo {
             // A night starts like a gig: the first record ready, the second one's fader down.
             // THE NIGHT BEFORE plays the bag you packed: its first two records on the decks.
@@ -322,10 +331,11 @@ final class BoothScene: SKScene {
         let W = size.width, H = size.height
         guard W > 200, H > 200 else { return }
         let left = max(insets.leading, 10), right = max(insets.trailing, 10), bottom = max(insets.bottom, 8)
-        let gearTop = H * 0.58
+        let layout = BoothLayout(size: size, leading: insets.leading, trailing: insets.trailing, bottom: insets.bottom)
+        let gearTop = layout.gearTop
         let gx0 = left, gy0 = bottom
-        let gw = W - left - right, gh = gearTop - 6 - bottom
-        let u = gh / 210
+        let gw = W - left - right, gh = layout.gearHeight
+        let u = layout.unit
         let gap = 8 * u
         let mixerW = min(gw * 0.31, 224 * u)
         let deckW = (gw - mixerW - gap * 2) / 2
@@ -354,10 +364,13 @@ final class BoothScene: SKScene {
         // sit in the part the gear leaves free. Open-air rooms have their people lower in the
         // picture (and in the clip, which is the same crop): they are lifted further, never so far
         // that the picture's bottom edge comes above the gear.
-        let pictureSize = CGSize(width: W, height: W * 472 / 1456)
-        let maxLift = max(0, gearTop + pictureSize.height - H - W * 0.026)
+        // On an iPad the room is taller than that crop: the picture grows with it and loses its sides.
+        let pictureHeight = max(W * 472 / 1456, (H - gearTop) / 0.85)
+        let pictureSize = CGSize(width: pictureHeight * 1456 / 472, height: pictureHeight)
+        let above = pictureHeight * 0.0802 // what is cut off the top
+        let maxLift = max(0, gearTop + pictureSize.height - H - above)
         let lift = min((Self.roomLift[room] ?? 0) * pictureSize.height, maxLift)
-        let centre = CGPoint(x: W / 2, y: H + W * 0.026 + lift - pictureSize.height / 2)
+        let centre = CGPoint(x: W / 2, y: H + above + lift - pictureSize.height / 2)
         if let image = Art.image("room-\(room)") ?? Art.image("room-bedroom") {
             let still = SKSpriteNode(texture: SKTexture(image: image))
             still.size = pictureSize
@@ -655,6 +668,8 @@ final class BoothScene: SKScene {
         centreMark.isHidden = hideNumbers
 
         // Channel strips: EQ knobs on the outside, fader inside, meters in the middle.
+        // (A taller panel, on an iPad, has the strips in the middle of the extra height.)
+        let base = rect.minY + max(0, rect.height - 210 * u) / 2
         knobTravel = 90 * u
         channelTravel = 88 * u
         let names = ["LOW", "MID", "HI"]
@@ -664,7 +679,7 @@ final class BoothScene: SKScene {
             for band in 0..<3 {
                 let node = KnobNode(radius: 13 * u, tint: tints[d], title: names[band])
                 // HI on top, LOW at the bottom.
-                let ky = rect.minY + 74 * u + CGFloat(band) * 41 * u
+                let ky = base + 74 * u + CGFloat(band) * 41 * u
                 node.position = CGPoint(x: kx, y: ky)
                 node.value = eq[d][band]
                 node.zPosition = 4
@@ -676,7 +691,7 @@ final class BoothScene: SKScene {
 
             let fx = d == 0 ? rect.minX + 72 * u : rect.maxX - 72 * u
             let fader = FaderNode(travel: channelTravel, vertical: true, cap: CGSize(width: 24 * u, height: 13 * u), tint: tints[d])
-            fader.position = CGPoint(x: fx, y: rect.minY + 110 * u)
+            fader.position = CGPoint(x: fx, y: base + 110 * u)
             fader.value = channel[d]
             fader.zPosition = 4
             addChild(fader)
@@ -686,7 +701,7 @@ final class BoothScene: SKScene {
 
             // Headphone cue, under the channel fader.
             let listen = ButtonNode(size: CGSize(width: 36 * u, height: 15 * u), title: "PHONES", tint: Palette.orange)
-            listen.position = CGPoint(x: fx, y: rect.minY + 49 * u)
+            listen.position = CGPoint(x: fx, y: base + 49 * u)
             listen.zPosition = 4
             listen.lit = phones[d]
             addChild(listen)
@@ -695,7 +710,7 @@ final class BoothScene: SKScene {
 
             let lights = MeterNode(size: CGSize(width: 7 * u, height: 96 * u))
             let side: CGFloat = d == 0 ? -9 : 9
-            lights.position = CGPoint(x: rect.midX + side * u, y: rect.minY + 110 * u)
+            lights.position = CGPoint(x: rect.midX + side * u, y: base + 110 * u)
             addChild(lights)
             meter.append(lights)
         }
@@ -703,7 +718,7 @@ final class BoothScene: SKScene {
         // Cue mix, between the two PHONES buttons: left = only the cued record in the headphones,
         // right = only the room.
         let mixKnob = KnobNode(radius: 9 * u, tint: Palette.orange, title: "")
-        mixKnob.position = CGPoint(x: rect.midX, y: rect.minY + 49 * u)
+        mixKnob.position = CGPoint(x: rect.midX, y: base + 49 * u)
         mixKnob.value = game.cueMix
         mixKnob.zPosition = 4
         addChild(mixKnob)
@@ -814,6 +829,13 @@ final class BoothScene: SKScene {
             if partnerHolds(kind) {
                 stepOn()
                 continue
+            }
+            if opening {
+                // Nothing else to get wrong in the first minute.
+                switch kind {
+                case .cross, .platter, .rim: break
+                default: continue
+                }
             }
             var grab = Grab(kind: kind, start: p, startValue: value(of: kind))
             switch kind {
@@ -1080,6 +1102,7 @@ final class BoothScene: SKScene {
         if demoStarted { shotMix(dt) }
         moveHands(dt)
         runSync()
+        if opening { helpTheMix() }
         drivePartner(at: currentTime)
         refresh(dt)
         teach(dt, at: currentTime)
@@ -1098,6 +1121,13 @@ final class BoothScene: SKScene {
             // Back to back: her record never jumps while yours is in the room with it.
             if d == partnerDeck && channel[1 - d] > 0.04 { continue }
             deck.seek(to: deck.cuePoint < deck.duration * 0.9 ? deck.cuePoint : deck.grid.firstBeat)
+        }
+        // The opening waits for a hand: both records go round before the break, on the phrase.
+        if opening, lesson.waitsForCrossfader, decks[0].beat >= Opening.loopEnd, time - wentRoundAt > 1 {
+            wentRoundAt = time
+            for deck in decks where deck.isLoaded {
+                deck.seek(to: max(deck.grid.firstBeat, deck.grid.seconds(atBeat: deck.beat - Opening.loopLength)))
+            }
         }
         // A CUE preview is not a start: it ends when CUE is let go (PLAY pressed during it makes it one).
         lesson.update(BoothFacts(motorOn: decks.enumerated().map { i, x in x.motorOn && !previewing[i] },
@@ -1209,6 +1239,14 @@ final class BoothScene: SKScene {
                 decks[d].bend = max(-0.08, min(0.08, rimSpeed[d] * 0.06))
             }
         }
+    }
+
+    /// The opening swaps the basslines by itself as the crossfader goes over, so the first mix a
+    /// player ever makes is a clean one: the right low comes in while the left low goes out.
+    private func helpTheMix() {
+        let over = min(1, max(0, (cross - 0.55) / 0.25))
+        let low = [0.5 * (1 - over), 0.5 * over]
+        for d in 0..<2 where abs(eq[d][0] - low[d]) > 0.001 { setPartnerLow(low[d], on: d) }
     }
 
     /// SYNC: copy the other deck's tempo, then lean on the record until the beats line up.
@@ -1601,7 +1639,8 @@ final class BoothScene: SKScene {
             showRoom(night.mood, dt)
         } else {
             // Otherwise the friends dance while there is music and stop where they are when it goes quiet.
-            showRoom(heard ? 2 : -1, dt)
+            // (In the opening the crowd follows the move.)
+            showRoom(heard ? (lesson?.crowd ?? 2) : -1, dt)
         }
 
         if let status {

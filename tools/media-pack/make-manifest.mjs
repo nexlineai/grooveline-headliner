@@ -29,8 +29,11 @@ const m = packManifest(career, read("Story/scenes.json"), read("Tracks/tracks.js
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(path.join(OUT, "pack-manifest.json"), JSON.stringify(m, null, 1) + "\n");
+// Chapter 12's room also opens the game (App/Opening.swift, 1.3.0), so the app carries it too. It stays in the pack as well: the
+// published pack and the apps that already use it do not change.
+const OPENING = new Set(["", "-nodding", "-dancing", "-nuts"].map((m) => `Art/room-meridian${m}${m ? ".mp4" : ".jpg"}`));
 // For the app's build: every file in this list is left out of the default bundle (BUNDLE_ALL_CONTENT puts them back).
-writeFileSync(path.join(OUT, "bundle-excludes.txt"), m.files.map((f) => `App/${f.path}`).join("\n") + "\n");
+writeFileSync(path.join(OUT, "bundle-excludes.txt"), m.files.filter((f) => !OPENING.has(f.path)).map((f) => `App/${f.path}`).join("\n") + "\n");
 const MiB = (n) => (n / 1048576).toFixed(1) + " MiB";
 console.log(`pack: ${m.files.length} files, ${MiB(m.totalBytes)} (${(m.totalBytes / 1e6).toFixed(0)} MB) -> the bucket`);
 console.log(`stays in the app: ${m.staysInApp.files} files, ${MiB(m.staysInApp.bytes)} (${(m.staysInApp.bytes / 1e6).toFixed(0)} MB)`);

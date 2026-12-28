@@ -35,31 +35,31 @@ struct BagView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 18) {
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(alignment: .top, spacing: pt(18)) {
+            VStack(alignment: .leading, spacing: pt(5)) {
                 Text("THE BAG")
-                    .font(.custom("Orbitron-Bold", size: 17))
-                    .tracking(3)
+                    .font(.custom("Orbitron-Bold", size: pt(17)))
+                    .tracking(pt(3))
                     .foregroundStyle(GroovelineLogo.teal)
                 Text("YOUR CLOSING SET · SIX RECORDS, IN ORDER")
-                    .font(.system(size: 9, weight: .heavy))
-                    .tracking(1.5)
+                    .font(.system(size: pt(9), weight: .heavy))
+                    .tracking(pt(1.5))
                     .foregroundStyle(.white.opacity(0.5))
-                    .padding(.bottom, 3)
+                    .padding(.bottom, pt(3))
                 ForEach(0..<6, id: \.self) { i in slotRow(i) }
                 Button(action: pack) {
                     Text("PACK THE BAG")
-                        .font(.system(size: 14, weight: .heavy))
-                        .tracking(4)
+                        .font(.system(size: pt(14), weight: .heavy))
+                        .tracking(pt(4))
                         .foregroundStyle(.black)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, pt(10))
                         .background(Capsule().fill(GroovelineLogo.teal.opacity(full ? 1 : 0.3)))
                 }
                 .disabled(!full)
-                .padding(.top, 4)
+                .padding(.top, pt(4))
             }
-            .frame(width: 330)
+            .frame(width: pt(330))
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -70,12 +70,12 @@ struct BagView: View {
                     }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color(Palette.panel)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.12), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: pt(14)).fill(Color(Palette.panel)))
+            .overlay(RoundedRectangle(cornerRadius: pt(14)).stroke(.white.opacity(0.12), lineWidth: 1))
         }
-        .padding(.leading, 56)
-        .padding(.trailing, 20)
-        .padding(.vertical, 10)
+        .padding(.leading, pt(56))
+        .padding(.trailing, pt(20))
+        .padding(.vertical, pt(10))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(Palette.night).ignoresSafeArea())
         .overlay(alignment: .topLeading) {
@@ -84,13 +84,13 @@ struct BagView: View {
                 game.leave()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: pt(15), weight: .bold))
                     .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 34, height: 34)
+                    .frame(width: pt(34), height: pt(34))
                     .background(Circle().fill(.black.opacity(0.45)))
             }
-            .padding(.top, 8)
-            .padding(.leading, 8)
+            .padding(.top, pt(8))
+            .padding(.leading, pt(8))
         }
         .onAppear {
             if let saved = game.progress.closingSet, saved.count == 6 {
@@ -115,36 +115,36 @@ struct BagView: View {
         return Button {
             slot = i
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: pt(10)) {
                 Text("\(i + 1)")
-                    .font(.system(size: 12, weight: .heavy).monospacedDigit())
+                    .font(.system(size: pt(12), weight: .heavy).monospacedDigit())
                     .foregroundStyle(chosen ? Color.black : GroovelineLogo.teal)
-                    .frame(width: 24, height: 24)
+                    .frame(width: pt(24), height: pt(24))
                     .background(Circle().fill(chosen ? GroovelineLogo.teal : Color.white.opacity(0.08)))
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: pt(1)) {
                     Text(Self.parts[i])
-                        .font(.system(size: 9, weight: .heavy))
-                        .tracking(1.5)
+                        .font(.system(size: pt(9), weight: .heavy))
+                        .tracking(pt(1.5))
                         .foregroundStyle(.white.opacity(0.5))
                     Text(track.map { "\($0.title)  ·  \(Int($0.bpm.rounded()))  ·  \($0.camelot)" } ?? Self.hints[i])
-                        .font(.system(size: 12, weight: track == nil ? .medium : .bold))
+                        .font(.system(size: pt(12), weight: track == nil ? .medium : .bold))
                         .foregroundStyle(.white.opacity(track == nil ? 0.4 : 1))
                         .lineLimit(1)
                 }
-                Spacer(minLength: 4)
+                Spacer(minLength: pt(4))
                 if i > 0, let a = info(picks[i - 1]), let b = track {
                     let fits = Harmony.compatible(a.camelot, b.camelot)
                     Text((fits ? "FITS" : "KEYS FIGHT") + String(format: " %+.0f", b.bpm - a.bpm))
-                        .font(.system(size: 8, weight: .heavy).monospacedDigit())
+                        .font(.system(size: pt(8), weight: .heavy).monospacedDigit())
                         .foregroundStyle(fits ? GroovelineLogo.teal : Color(Palette.orange))
                         .lineLimit(1)
                         .fixedSize()
                 }
             }
-            .padding(.horizontal, 8)
-            .frame(height: 38)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(chosen ? 0.7 : 0.4)))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(chosen ? GroovelineLogo.teal.opacity(0.8) : Color.white.opacity(0.1), lineWidth: 1))
+            .padding(.horizontal, pt(8))
+            .frame(height: pt(38))
+            .background(RoundedRectangle(cornerRadius: pt(10)).fill(Color.black.opacity(chosen ? 0.7 : 0.4)))
+            .overlay(RoundedRectangle(cornerRadius: pt(10)).stroke(chosen ? GroovelineLogo.teal.opacity(0.8) : Color.white.opacity(0.1), lineWidth: 1))
         }
     }
 
@@ -153,35 +153,35 @@ struct BagView: View {
         return Button {
             put(track.id)
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: pt(10)) {
                 CrateView.sleeve(track)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: pt(1)) {
                     Text(track.title)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: pt(13), weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Text("\(track.artist)  ·  \(track.genre)")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: pt(10), weight: .medium))
                         .foregroundStyle(.white.opacity(0.5))
                         .lineLimit(1)
                 }
-                Spacer(minLength: 4)
+                Spacer(minLength: pt(4))
                 Text("\(Int(track.bpm.rounded()))")
-                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .font(.system(size: pt(13), weight: .bold).monospacedDigit())
                     .foregroundStyle(.white)
-                    .frame(width: 34)
+                    .frame(width: pt(34))
                 Text(track.camelot)
-                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .font(.system(size: pt(13), weight: .bold).monospacedDigit())
                     .foregroundStyle(.white)
-                    .frame(width: 34)
+                    .frame(width: pt(34))
                 Text(at.map { "\($0 + 1)" } ?? "")
-                    .font(.system(size: 11, weight: .heavy))
+                    .font(.system(size: pt(11), weight: .heavy))
                     .foregroundStyle(.black)
-                    .frame(width: 22, height: 22)
+                    .frame(width: pt(22), height: pt(22))
                     .background(Circle().fill(at == nil ? Color.clear : GroovelineLogo.teal))
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .padding(.horizontal, pt(12))
+            .padding(.vertical, pt(6))
         }
     }
 

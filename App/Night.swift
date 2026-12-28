@@ -961,11 +961,11 @@ struct NightOverlay: View {
                 VStack(spacing: 0) {
                     // Top left, after the back button: the top right holds up to three buttons.
                     HStack { meter; Spacer(minLength: 0) }
-                        .padding(.leading, 48)
-                    Spacer(minLength: 4)
+                        .padding(.leading, pt(48))
+                    Spacer(minLength: pt(4))
                     if !runner.comment.isEmpty { words }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, pt(8))
                 .frame(maxWidth: .infinity)
                 .frame(height: max(60, roomHeight))
                 .allowsHitTesting(false)
@@ -977,99 +977,99 @@ struct NightOverlay: View {
 
     private var meter: some View {
         let tint = [Color.white.opacity(0.6), GroovelineLogo.teal, Color(Palette.orange), Color(Palette.magenta)][min(3, max(0, runner.mood))]
-        return HStack(spacing: 10) {
+        return HStack(spacing: pt(10)) {
             Text(runner.clock)
-                .font(.system(size: 12, weight: .heavy).monospacedDigit())
+                .font(.system(size: pt(12), weight: .heavy).monospacedDigit())
                 .foregroundStyle(.white)
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.15))
-                Capsule().fill(tint).frame(width: max(6, 150 * runner.energyShown))
+                Capsule().fill(tint).frame(width: max(6, pt(150) * runner.energyShown))
             }
-            .frame(width: 150, height: 7)
+            .frame(width: pt(150), height: pt(7))
             .animation(.linear(duration: 0.25), value: runner.energyShown)
             Text(runner.audience == .listeners ? "\(runner.listeners) LISTENERS"
                  : runner.audience == .field ? "\(runner.people) PEOPLE" : NightRunner.moods[min(3, max(0, runner.mood))])
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(2)
+                .font(.system(size: pt(10), weight: .heavy))
+                .tracking(pt(2))
                 .foregroundStyle(tint)
                 .fixedSize()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
+        .padding(.horizontal, pt(14))
+        .padding(.vertical, pt(7))
         .background(Capsule().fill(.black.opacity(0.72)))
     }
 
     private var words: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: pt(8)) {
             Text(runner.commentBy)
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(3)
+                .font(.system(size: pt(10), weight: .heavy))
+                .tracking(pt(3))
                 .foregroundStyle(GroovelineLogo.teal)
             Text(runner.comment)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: pt(14), weight: .semibold))
                 .foregroundStyle(.white)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
+        .padding(.horizontal, pt(14))
+        .padding(.vertical, pt(7))
         .background(Capsule().fill(.black.opacity(0.66)))
     }
 
     private func result(_ stars: Int) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: pt(10)) {
             Text("THE NIGHT IS OVER")
-                .font(.system(size: 12, weight: .heavy))
-                .tracking(5)
+                .font(.system(size: pt(12), weight: .heavy))
+                .tracking(pt(5))
                 .foregroundStyle(GroovelineLogo.teal)
             Text(runner.title)
-                .font(.custom("Orbitron-Black", size: 38))
-                .tracking(3)
+                .font(.custom("Orbitron-Black", size: pt(38)))
+                .tracking(pt(3))
                 .foregroundStyle(.white)
-            HStack(spacing: 10) {
+            HStack(spacing: pt(10)) {
                 ForEach(0..<3, id: \.self) { i in
                     Image(systemName: i < stars ? "star.fill" : "star")
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: pt(30), weight: .bold))
                         .foregroundStyle(i < stars ? Color(Palette.orange) : .white.opacity(0.3))
                 }
             }
             Text(runner.summary)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: pt(14), weight: .medium))
                 .foregroundStyle(.white.opacity(0.75))
             if let missed = runner.missed {
                 Text(missed)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: pt(15), weight: .bold))
                     .foregroundStyle(Color(Palette.orange))
-                HStack(spacing: 14) {
+                HStack(spacing: pt(14)) {
                     Button(action: onRetry) {
                         Text("TRY AGAIN")
-                            .font(.system(size: 15, weight: .heavy))
-                            .tracking(5)
+                            .font(.system(size: pt(15), weight: .heavy))
+                            .tracking(pt(5))
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 40)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, pt(40))
+                            .padding(.vertical, pt(12))
                             .background(Capsule().fill(GroovelineLogo.teal))
                     }
                     Button(action: onLeave) {
                         Text("BACK")
-                            .font(.system(size: 13, weight: .heavy))
-                            .tracking(3)
+                            .font(.system(size: pt(13), weight: .heavy))
+                            .tracking(pt(3))
                             .foregroundStyle(.white.opacity(0.85))
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 11)
+                            .padding(.horizontal, pt(22))
+                            .padding(.vertical, pt(11))
                             .background(Capsule().stroke(.white.opacity(0.45), lineWidth: 1))
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, pt(8))
             } else {
                 Button(action: onContinue) {
                     Text("CONTINUE")
-                        .font(.system(size: 15, weight: .heavy))
-                        .tracking(5)
+                        .font(.system(size: pt(15), weight: .heavy))
+                        .tracking(pt(5))
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 40)
-                        .padding(.vertical, 12)
+                        .padding(.horizontal, pt(40))
+                        .padding(.vertical, pt(12))
                         .background(Capsule().fill(GroovelineLogo.teal))
                 }
-                .padding(.top, 8)
+                .padding(.top, pt(8))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
