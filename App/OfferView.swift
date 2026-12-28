@@ -9,11 +9,17 @@ struct OfferView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var pack: CareerPack
 
-    private let ahead: [(symbol: String, title: String, detail: String)] = [
-        ("opticaldisc.fill", "THE RECORD SHOP", "Real vinyl, mixed by ear"),
-        ("dot.radiowaves.left.and.right", "RADIO AND CLUBS", "On air, then resident"),
-        ("airplane", "ON THE ROAD", "Berlin, Ibiza, Detroit"),
-        ("person.3.fill", "MERIDIAN", "Sixty thousand people"),
+    private struct Stop: Identifiable {
+        var symbol: String
+        var title: String
+        var detail: String
+        var id: String { title }
+    }
+    private static let ahead = [
+        Stop(symbol: "opticaldisc.fill", title: "THE RECORD SHOP", detail: "Real vinyl, mixed by ear"),
+        Stop(symbol: "dot.radiowaves.left.and.right", title: "RADIO AND CLUBS", detail: "On air, then resident"),
+        Stop(symbol: "airplane", title: "ON THE ROAD", detail: "Berlin, Ibiza, Detroit"),
+        Stop(symbol: "person.3.fill", title: "MERIDIAN", detail: "Sixty thousand people"),
     ]
 
     var body: some View {
@@ -29,7 +35,7 @@ struct OfferView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             HStack(spacing: pt(8)) {
-                ForEach(ahead, id: \.title) { stop in
+                ForEach(Self.ahead) { stop in
                     VStack(spacing: pt(5)) {
                         Image(systemName: stop.symbol)
                             .font(.system(size: pt(20), weight: .bold))
