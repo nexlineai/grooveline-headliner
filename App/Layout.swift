@@ -12,6 +12,8 @@ enum Layout {
         let screen = UIScreen.main.bounds
         return min(1.6, max(1, max(screen.width, screen.height) / 852))
     }()
+    /// Keeps the corner buttons off the side of the screen: an iPad has no safe area there.
+    static let edge: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 14 : 0
 }
 
 /// A measure drawn for the iPhone, in this screen's points (text sizes, paddings, frames).

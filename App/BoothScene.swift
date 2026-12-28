@@ -1102,7 +1102,7 @@ final class BoothScene: SKScene {
         if demoStarted { shotMix(dt) }
         moveHands(dt)
         runSync()
-        if opening { helpTheMix() }
+        if opening { helpTheMix(dt) }
         drivePartner(at: currentTime)
         refresh(dt)
         teach(dt, at: currentTime)
@@ -1243,7 +1243,13 @@ final class BoothScene: SKScene {
 
     /// The opening swaps the basslines by itself as the crossfader goes over, so the first mix a
     /// player ever makes is a clean one: the right low comes in while the left low goes out.
-    private func helpTheMix() {
+    private func helpTheMix(_ dt: Double) {
+        if game.demo, let lesson, lesson.waitsForCrossfader {
+            // The screenshot run has no hands: to the middle, and later all the way over.
+            cross = min(1, cross + dt * 0.4)
+            crossNode?.value = cross
+            applyMix()
+        }
         let over = min(1, max(0, (cross - 0.55) / 0.25))
         let low = [0.5 * (1 - over), 0.5 * over]
         for d in 0..<2 where abs(eq[d][0] - low[d]) > 0.001 { setPartnerLow(low[d], on: d) }

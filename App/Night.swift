@@ -961,7 +961,7 @@ struct NightOverlay: View {
                 VStack(spacing: 0) {
                     // Top left, after the back button: the top right holds up to three buttons.
                     HStack { meter; Spacer(minLength: 0) }
-                        .padding(.leading, pt(48))
+                        .padding(.leading, pt(48) + Layout.edge)
                     Spacer(minLength: pt(4))
                     if !runner.comment.isEmpty { words }
                 }

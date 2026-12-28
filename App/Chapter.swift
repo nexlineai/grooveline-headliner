@@ -429,6 +429,7 @@ struct ChapterView: View {
                     .background(Circle().fill(.black.opacity(0.45)))
             }
             .padding(.top, pt(8))
+            .padding(.leading, Layout.edge)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // In the background, so the picture (wider than the screen) cannot make the screen wider.

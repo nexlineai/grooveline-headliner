@@ -70,6 +70,7 @@ struct BoothView: View {
                         .background(Circle().fill(.black.opacity(0.45)))
                 }
                 .padding(.top, pt(8))
+                .padding(.leading, Layout.edge)
                 // Top right: headphones, and the crate (free play, nights, lessons that use it).
                 HStack(spacing: pt(8)) {
                     pill("headphones", ["PHONES", "SPLIT", "SOUND CARD"][min(2, max(0, game.phonesMode))], lit: game.phonesMode != 0) { phonesOpen = true }
@@ -89,6 +90,7 @@ struct BoothView: View {
                     }
                 }
                 .padding(.top, pt(8))
+                .padding(.trailing, Layout.edge)
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 if phonesOpen {
                     PhonesView { phonesOpen = false }

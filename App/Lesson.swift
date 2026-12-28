@@ -1446,7 +1446,7 @@ struct LessonOverlay: View {
                         .frame(maxWidth: pt(400), alignment: .leading)
                         Spacer(minLength: 0)
                     }
-                    .padding(.leading, pt(48))
+                    .padding(.leading, pt(48) + Layout.edge)
                     Spacer(minLength: pt(4))
                     if showWords && !runner.caption.isEmpty { words }
                 }

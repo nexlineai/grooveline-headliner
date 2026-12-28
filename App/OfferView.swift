@@ -71,7 +71,7 @@ struct OfferView: View {
     }
 
     @ViewBuilder private var offer: some View {
-        Text("Chapter 2 is free too. After it come 10 more chapters and 60+ original records: one purchase, no ads, no account.")
+        Text("Chapter 2 is free too.\nAfter it: 10 more chapters and 60+ original records. One purchase, no ads, no account.")
             .font(.system(size: pt(13), weight: .medium))
             .foregroundStyle(.white.opacity(0.85))
             .multilineTextAlignment(.center)

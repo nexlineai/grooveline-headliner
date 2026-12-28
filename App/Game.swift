@@ -168,6 +168,18 @@ final class Game: ObservableObject {
         default: break
         }
         #if DEBUG
+        // The screenshot run plays what a new player gets from PLAY: `-playNow 1` with `-unlockAll 0`, no `-screen`
+        // (with `-demo 1` the opening's crossfader moves by itself). `-chapterOneDone 1`: as if the first party was
+        // just played, so PLAY brings the offer, once.
+        if defaults.bool(forKey: "playNow") {
+            if defaults.bool(forKey: "chapterOneDone") {
+                for step in Chapters.bedroom.steps {
+                    if step.kind == .story { progress.seen.insert(step.id) } else { progress.stars[step.id] = 3 }
+                }
+            }
+            play()
+            return
+        }
         // The screenshot run proves the rating sheet (TestFlight never shows it): `-reviewTest <night id>`
         // with `-unlockAll 0` and no `-screen` records a 3-star night through the real gate in `record`,
         // then opens that night's chapter screen, which asks. Debug builds only.
