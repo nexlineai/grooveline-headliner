@@ -181,7 +181,7 @@ shot story-mira 3 -screen story -scene mira-lights
 # it only works once per simulator and before the rating sheet.
 if [[ "${SHOTS_MODE:-quick}" == full || "$QUICK" == *" flow "* ]]; then
   xcrun simctl launch "$udid" "$bundle" -unlockAll 0 -playNow 1 -demo 1
-  for i in 1 2 3 4 5 6 7 8 9; do sleep 1; xcrun simctl io "$udid" screenshot "build/shots/flow-$i.png"; done
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do sleep 1; xcrun simctl io "$udid" screenshot "build/shots/flow-$i.png"; done
   xcrun simctl terminate "$udid" "$bundle" || true
 fi
 # PLAY with chapter 1 done: the offer the first time, chapter 2 the second time.
@@ -201,8 +201,7 @@ xcrun simctl shutdown "$udid" || true
 
 # The iPad has its own layout (App/Layout.swift, since 1.3.0): one of every kind of screen.
 start iPad
-# A landscape-only app on an iPad held upright is a small strip in the middle. Turn the simulated iPad (needs its window);
-# if that does not work the strip can still be cut out. The iPad pictures are pushed as they come, not turned below.
+# A landscape-only app on an iPad held upright is a small strip in the middle: turn the simulated iPad (needs its window).
 open -a Simulator || true
 sleep 15
 osascript -e 'tell application "Simulator" to activate' \
@@ -228,7 +227,6 @@ shot ipad-credits 12 -screen credits
 xcrun simctl shutdown "$udid" || true
 # Landscape apps come out sideways on a portrait simulator; turn them upright.
 for f in build/shots/*.png; do
-  case "$f" in */ipad-*) continue ;; esac
   w=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ {print $2}')
   h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ {print $2}')
   [ "$h" -gt "$w" ] && sips -r 270 "$f" >/dev/null

@@ -48,6 +48,13 @@ start() { # iPhone or iPad: `shot` works on the one started last
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b
   xcrun simctl install "$udid" "$app"
+  if [ "$1" = iPad ]; then
+    # On an iPad held upright a landscape-only app is a small strip in the middle: turn it (needs its window).
+    open -a Simulator
+    sleep 15
+    osascript -e 'tell application "Simulator" to activate' \
+      -e 'tell application "System Events" to tell process "Simulator" to click menu item "Rotate Left" of menu "Device" of menu bar 1'
+  fi
   # Warm-up: the first launch on a fresh simulator is slow and starts in portrait.
   xcrun simctl launch "$udid" "$bundle" -unlockAll 1 -screen booth
   sleep 8
