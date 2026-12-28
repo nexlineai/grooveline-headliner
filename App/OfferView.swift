@@ -130,7 +130,7 @@ struct OfferView: View {
                         .frame(width: pt(270))
                 } else {
                     Button { Task { @MainActor in pack.startDownload(store: store) } } label: {
-                        label("DOWNLOAD NOW  ·  \(pack.remainingMB) MB")
+                        label("\(downloadWord)  ·  \(pack.remainingMB) MB")
                             .foregroundStyle(.white)
                             .background(Capsule().fill(.white.opacity(0.12)))
                             .overlay(Capsule().stroke(.white.opacity(0.7), lineWidth: 1.5))
@@ -144,6 +144,20 @@ struct OfferView: View {
             }
         }
         .padding(.top, pt(2))
+        if case .failed(let why) = pack.state {
+            Text(why)
+                .font(.system(size: pt(11), weight: .medium))
+                .foregroundStyle(Color(Palette.orange))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var downloadWord: String {
+        switch pack.state {
+        case .failed: return "TRY AGAIN"
+        case .paused: return "RESUME"
+        default: return "DOWNLOAD NOW"
+        }
     }
 
     /// Both answers are the same size on purpose.

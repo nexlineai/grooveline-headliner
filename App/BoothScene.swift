@@ -217,6 +217,13 @@ final class BoothScene: SKScene {
                                   room: info.room, syncAllowed: info.syncAllowed, records: records, crate: true, chapter: info.chapter,
                                   deadFader: info.deadFader, echo: info.echo, partner: info.partner, partnerBag: info.partnerBag,
                                   partnerStyle: info.partnerStyle))
+        } else {
+            // Free play starts with every knob in the middle; the decks may still have the low or the
+            // filter of the lesson (or the opening) that was left.
+            for deck in decks {
+                for band in 0..<3 { deck.setEQ(band: band, value: 0.5) }
+                deck.setFilter(0.5)
+            }
         }
         applyMix()
     }
