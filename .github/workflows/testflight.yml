@@ -29,11 +29,12 @@ jobs:
       - run: xcodebuild -version
       - name: Generate the Xcode project (slim App Store bundle, chapters 1-2 bundled)
         run: brew install xcodegen && BUNDLE_ALL_CONTENT=0 scripts/gen-project.sh
-      - name: The app is iPhone only (no iPad in the device family)
+      - name: The app is for iPhone and iPad (since 1.3.0; Apple refuses an update that drops iPad)
         run: |
-          if grep -h 'TARGETED_DEVICE_FAMILY' *.xcodeproj/project.pbxproj | grep -q '2'; then
-            grep -h 'TARGETED_DEVICE_FAMILY' *.xcodeproj/project.pbxproj | sort -u
-            echo "::error::a target declares iPad; App Store Connect would ask for iPad screenshots"
+          grep -h 'TARGETED_DEVICE_FAMILY' *.xcodeproj/project.pbxproj | sort -u
+          if ! grep -hq 'TARGETED_DEVICE_FAMILY = "1,2"' *.xcodeproj/project.pbxproj \
+             || grep -h 'TARGETED_DEVICE_FAMILY' *.xcodeproj/project.pbxproj | grep -qv '"1,2"'; then
+            echo "::error::every target must declare iPhone and iPad (1,2)"
             exit 1
           fi
       - name: Archive, sign, upload

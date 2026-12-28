@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# App Store screenshots: the app in the iOS Simulator on a Pro Max iPhone (2868x1320 landscape,
+# App Store screenshots: the app in the iOS Simulator on a 13-inch iPad (`ipad-*`) and a Pro Max iPhone (2868x1320 landscape,
 # the "iPhone with Dynamic Island (large)" set), JPEG without alpha, into build/store/.
 # Run `xcodegen generate` first. Started by .github/workflows/store-shots.yml (a `store-shots-*` tag).
 set -euo pipefail
@@ -20,8 +20,9 @@ scripts/annotate-errors.sh build/xcodebuild-store.log
 app="$dd/Build/Products/Debug-iphonesimulator/GroovelineHeadliner.app"
 
 # Newest iOS runtime, the newest "Pro Max" iPhone on it.
-udid=$(xcrun simctl list devices available -j | python3 -c '
+pick() { xcrun simctl list devices available -j | python3 -c '
 import json, sys, re
+kind = sys.argv[1]
 best = None
 for runtime, devices in json.load(sys.stdin)["devices"].items():
     m = re.search(r"iOS-(\d+)-(\d+)", runtime)
@@ -30,20 +31,28 @@ for runtime, devices in json.load(sys.stdin)["devices"].items():
     version = (int(m.group(1)), int(m.group(2)))
     for d in devices:
         name = d["name"]
-        if not (name.startswith("iPhone") and name.endswith("Pro Max")):
+        if not ((kind == "iPhone" and name.startswith("iPhone") and name.endswith("Pro Max"))
+                or (kind == "iPad" and name.startswith("iPad Pro 13-inch"))):
             continue
         key = (version, name)
         if best is None or key > best[0]:
             best = (key, d["udid"], name, runtime)
 if best is None:
-    sys.exit("no Pro Max iPhone simulator on this runner")
+    sys.exit("no large " + kind + " simulator on this runner")
 print(best[1])
 print(best[2], best[3], file=sys.stderr)
-')
-echo "simulator: $udid"
-xcrun simctl boot "$udid"
-xcrun simctl bootstatus "$udid" -b
-xcrun simctl install "$udid" "$app"
+' "$1"; }
+start() { # iPhone or iPad: `shot` works on the one started last
+  udid=$(pick "$1")
+  echo "simulator: $udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b
+  xcrun simctl install "$udid" "$app"
+  # Warm-up: the first launch on a fresh simulator is slow and starts in portrait.
+  xcrun simctl launch "$udid" "$bundle" -unlockAll 1 -screen booth
+  sleep 8
+  xcrun simctl terminate "$udid" "$bundle" || true
+}
 
 shot() { # name, seconds to wait, launch arguments... (every chapter open unless a shot says otherwise)
   local name=$1 wait=$2; shift 2
@@ -65,22 +74,26 @@ shot() { # name, seconds to wait, launch arguments... (every chapter open unless
   echo "$name: $size"
   case "$size" in
     "2868 1320 "|"2796 1290 "|"2736 1260 ") ;;
+    "2752 2064 "|"2732 2048 ") ;; # 13-inch iPad
     # Not fatal: the picture is kept (and pushed) so it can be looked at; the README lists the bad ones.
-    *) echo "::warning title=store shot size::$name is $size, not a 6.9-inch landscape size"; echo "$name $size" >> build/store/BAD-SIZES.txt ;;
+    *) echo "::warning title=store shot size::$name is $size, not a 6.9-inch iPhone or 13-inch iPad landscape size"; echo "$name $size" >> build/store/BAD-SIZES.txt ;;
   esac
 }
 
-# Warm-up: the first launch on a fresh simulator is slow and starts in portrait.
-xcrun simctl launch "$udid" "$bundle" -unlockAll 1 -screen booth
-sleep 8
-xcrun simctl terminate "$udid" "$bundle" || true
-
-shot 01-cold-open 6 -screen story -scene cold-open
-shot 02-booth 9 -screen booth -demo 1
-shot 03-bass-swap 16 -screen lesson -lesson bass-swap
-shot 04-saturday-shift 10 -screen night -night saturday-shift -demo 1 -shotEnergy 0.68
-shot 05-cave 10 -screen night -night cave-warm-up -demo 1 -shotEnergy 0.68
-shot 06-studio 8 -screen lesson -lesson drums -lessonStep 1 -demoPattern 1 -demo 1
-shot 07-meridian 10 -screen night -night meridian -demo 1
+# The same pictures for both store pages; the iPad ones start with `ipad-`.
+pictures() { # name prefix
+  shot "$1"01-cold-open 6 -screen story -scene cold-open
+  shot "$1"02-booth 9 -screen booth -demo 1
+  shot "$1"03-bass-swap 16 -screen lesson -lesson bass-swap
+  shot "$1"04-saturday-shift 10 -screen night -night saturday-shift -demo 1 -shotEnergy 0.68
+  shot "$1"05-cave 10 -screen night -night cave-warm-up -demo 1 -shotEnergy 0.68
+  shot "$1"06-studio 8 -screen lesson -lesson drums -lessonStep 1 -demoPattern 1 -demo 1
+  shot "$1"07-meridian 10 -screen night -night meridian -demo 1
+}
+start iPhone
+pictures ""
 # The offer at the chapter 3 door: also the In-App Purchase review screenshot (not a store-page picture).
 shot 08-unlock-offer 5 -screen chapter -chapter 3 -forceLocked 1 -shotPrice '$4.99'
+xcrun simctl shutdown "$udid" || true
+start iPad
+pictures ipad-
