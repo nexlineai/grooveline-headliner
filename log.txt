@@ -1,0 +1,16 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-29 02:55:35.334 I  GroovelineHeadliner[55705:25c74] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:55:42.722 I  GroovelineHeadliner[56247:261a5] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:55:48.795 I  GroovelineHeadliner[56650:26524] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:55:53.115 I  GroovelineHeadliner[56671:265a9] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:55:57.436 I  GroovelineHeadliner[56946:26840] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:55:57.554 I  GroovelineHeadliner[56946:26840] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-29 02:55:57.670 I  GroovelineHeadliner[56946:26840] [org.grooveline.headliner:game] loaded saturday-job: 173.134762 s, first beat at 0.045351 ms
+2026-12-29 02:55:57.799 I  GroovelineHeadliner[56946:26840] [org.grooveline.headliner:game] loaded low-tide: 170.342585 s, first beat at 0.022676 ms
+2026-12-29 02:56:23.090 I  GroovelineHeadliner[56946:26840] [org.grooveline.headliner:game] audio engine running at 48000.000000 Hz, buffer 2.666667 ms
+2026-12-29 02:56:26.950 I  GroovelineHeadliner[58217:274c1] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:56:33.113 I  GroovelineHeadliner[58425:276f6] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:56:39.274 I  GroovelineHeadliner[58965:27b6a] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:56:39.276 I  GroovelineHeadliner[58965:27b6a] [org.grooveline.headliner:game] reviewTest first-party: pending true
+2026-12-29 02:56:50.410 I  GroovelineHeadliner[59537:28169] [org.grooveline.headliner:game] crate: 73 records, story: 35 scenes
+2026-12-29 02:56:50.413 I  GroovelineHeadliner[59537:28169] [org.grooveline.headliner:game] reviewTest garage-party: pending false
